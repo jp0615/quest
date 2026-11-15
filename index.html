@@ -202,6 +202,24 @@ textarea{width:100%;font-size:16px;padding:10px;border:3px solid #cfd8d3;border-
 .trial.dense .hintb .sprite{width:56px;height:56px}
 .trial.dense .hintb .bub{font-size:22px;padding:10px 14px}
 .trial.dense .steps{margin:2px 0 6px}
+/* 村子事件＋解題要點 */
+.evh{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 8px}.evic{font-size:64px;line-height:1}
+.evh h2{text-align:left}.evsub{font-size:19px;color:#4d5f55;font-weight:700}
+.evcard{position:relative;background:#fffaf0;border:4px solid #f1d9a6;border-radius:26px;padding:16px 20px;margin:10px 0;box-shadow:0 6px 0 rgba(150,110,50,.18);min-height:96px}
+.evcard.done{background:#f0fff6;border-color:#9fe0bb}
+.evspk{float:right;margin:0 0 6px 12px}
+.evtag{display:inline-block;font-size:20px;font-weight:800;color:#a2601a;background:#ffe9bf;border-radius:999px;padding:4px 14px;margin-bottom:8px}
+.evtag.ok{color:#17734a;background:#c9f2da}
+.evt{font-size:28px;line-height:1.55;color:#3a3a30;font-weight:700}
+.evold{font-size:18px;color:#7d8a83;margin-top:8px}
+.evcard.mini{padding:10px 16px;min-height:0}.evcard.mini .evt{font-size:22px;line-height:1.4}.evcard.mini .evtag{font-size:16px;margin-bottom:4px}.evcard.mini .evspk{width:50px;height:50px;font-size:24px}
+.evtips{background:rgba(255,255,255,.95);border-radius:24px;padding:14px 18px;box-shadow:0 6px 0 rgba(70,110,60,.16);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.evtips b{font-size:24px;color:#24675f;width:100%}
+.evtip{font-size:25px;font-weight:800;color:#1f5d56;background:#dff7f3;border-radius:18px;padding:10px 16px}.evtip i{font-style:normal;color:#2bb7ab;margin-right:6px}
+.evmore{display:block;margin:4px auto 0}
+.reg,.shr{cursor:pointer}.reg:active path{opacity:.8}.shr:active{opacity:.75}
+.legi{cursor:pointer}.legi:active{transform:translateY(2px)}
+.tile .ic{position:relative}.badge{position:absolute;top:-6px;right:calc(50% - 46px);min-width:34px;height:34px;border-radius:17px;background:#ef4b5f;color:#fff;font-size:21px;line-height:34px;font-weight:800;border:3px solid #fff;padding:0 6px;font-style:normal}
 
 </style>
 </head>
@@ -210,7 +228,7 @@ textarea{width:100%;font-size:16px;padding:10px;border:3px solid #cfd8d3;border-
 <div id="app"></div>
 <div id="toast"></div>
 <canvas id="fx"></canvas>
-<script src="gen.js?v=2"></script>
+<script src="gen.js?v=3"></script>
 <script>
 (function(){
 /* ===== 林克的解題冒險（應用題）— Brie 遊樂園第 4 個遊戲 ===== */
@@ -219,13 +237,14 @@ function $(s){return document.querySelector(s)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function rnd(n){return Math.floor(Math.random()*n)}
 function now(){return Date.now()}
-function blank(){return {v:1,stars:0,stv:1,shop:{o:{},p:{}},fx:{},units:[1,2,3,4,5],sound:true,chk:true,u:{},st:{},trap:0,giv:0,hist:[],seen:0}}
+function blank(){return {v:1,stars:0,stv:1,shop:{o:{},p:{}},fx:{},units:[1,2,3,4,5],sound:true,chk:true,u:{},st:{},trap:0,giv:0,hist:[],seen:0,ev:{},tk:{}}}
 var D=blank();
 function load(){var b=blank(),o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   if(o&&typeof o==='object')for(var k in b)if(o[k]!==undefined)b[k]=o[k];
   b.shop=shNorm(b.shop);b.fx=fkClean(b.fx);if(!Array.isArray(b.units)||!b.units.length)b.units=[1,2,3,4,5];
   b.units=b.units.filter(function(u){return QG.READY.indexOf(+u)>=0}).map(Number);if(!b.units.length)b.units=[1,2,3,4,5];
-  if(!b.u||typeof b.u!=='object')b.u={};if(!b.st||typeof b.st!=='object')b.st={};if(!Array.isArray(b.hist))b.hist=[];D=b}
+  if(!b.u||typeof b.u!=='object')b.u={};if(!b.st||typeof b.st!=='object')b.st={};if(!Array.isArray(b.hist))b.hist=[];
+  if(!b.ev||typeof b.ev!=='object'||Array.isArray(b.ev))b.ev={};if(!b.tk||typeof b.tk!=='object'||Array.isArray(b.tk))b.tk={};D=b}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast('儲存失敗，請檢查儲存空間')}}
 /* ---------- ⭐ 星星商店（三個 App 同一份核心：D.stars 是總共拿過的，買東西不扣它） ---------- */
 var SHOP=[{id:'tent',e:'⛺',n:'冒險帳篷',p:30},{id:'fire',e:'🔥',n:'溫暖營火',p:30},{id:'apple',e:'🍎',n:'蘋果籃',p:40},{id:'mush',e:'🍄',n:'發光蘑菇',p:50},
@@ -264,6 +283,7 @@ function fkMerge(a,b){a=fkClean(a);b=fkClean(b);
     var m=x.m>y.m?x.m:y.m,p=x.p>y.p?x.p:y.p,z={m:m,t:Math.max(x.t,y.t),p:p>=m?p:''};
     if(x.q!==undefined||y.q!==undefined)z.q=(y.t>x.t&&y.q!==undefined)?y.q:(x.q!==undefined?x.q:y.q);a[k]=z});
   return fkCap(a)}
+function fxWait(){var n=0,d=fkDay();for(var k in D.fx){var e=D.fx[k];if(e&&e.p===d&&e.q&&e.q.steps)n++}return n}
 function fxDue(){var L=[];for(var k in D.fx){var e=D.fx[k];if(fkDue(e)&&e.q&&e.q.steps)L.push(k)}return L}
 /* ---------- 聲音 ---------- */
 var AC=null;function ac(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
@@ -347,6 +367,26 @@ function pvSVG(P){var h0=P.nums[0],t=P.nums[1],o=P.nums[2],h='',x=8,i,j;
   return '<svg viewBox="0 0 '+(x+8)+' 106" width="'+Math.min(640,x+8)+'" aria-label="百十一的圖">'+h+'</svg>'}
 function figHTML(P){var s='';if(P.pic==='cups'&&P.id!=='cupb')s=cupsSVG(P);else if(P.pic==='coins')s=coinsSVG(P);else if(P.id==='pv')s=pvSVG(P);else if(P.bar)s=barSVG(P);
   return s?'<div class="fig">'+s+'</div>':''}
+/* ---------- 村子事件＋解題要點：每個地區一則（原創小故事），進地區先看；每天第一次看完整版，之後收起來 ---------- */
+var EV={1:{t:'海拉魯平原的克洛格把寶箱的密碼弄丟了，只記得有幾個百、幾個十、幾個一！幫林克把數字找回來。',ok:'寶箱的密碼找回來了，克洛格開心地搖著葉子！',tips:['先找問句','幾個百、幾個十、幾個一','比大小，先比百位']},
+ 2:{t:'卡卡利科村商人的秤壞了，算不出今天賣了多少東西。幫他加一加、減一減！',ok:'秤修好了，商人的帳也算清楚了！',tips:['先找問句','合起來用加，拿走用減','驗算的數不是答案']},
+ 3:{t:'鼓隆族要蓋一座新的石橋，可是尺上的數字被岩漿燙模糊了！幫他們量一量、算一算。',ok:'石橋蓋好了，鼓隆族開心地滾過去！',tips:['先找問句','接起來用加，剪掉用減','答案要寫單位「公分」']},
+ 4:{t:'哈特諾村要辦市集，村長的清單卻被波克布林弄亂了！幫村長把每一筆數字理清楚。',ok:'市集順利開張，大家都來買東西了！',tips:['先找問句','驗算的數不是答案','答案要寫單位']},
+ 5:{t:'卓拉領地的水池快要乾了，大家要用杯子把水倒回去！幫卓拉族比一比誰裝得多。',ok:'水池又裝滿了，卓拉族游得好開心！',tips:['同樣的杯子才能比','杯數越多，水越多','答案要寫單位「杯」']}};
+var REG=0,EVOPEN=false;
+function evSeen(u){return D.ev&&D.ev[u]===fkDay()}
+function evSpeak(u){var E=EV[u],U=QG.UNITS[u];return U.r+'。'+(uProg(u)>=1?'事件解決了！'+E.ok:E.t)+'解題要點：'+E.tips.join('。')+'。'}
+function regionView(){var u=REG,E=EV[u],U=QG.UNITS[u];if(!E||!U){go('map');return}
+  var lit=uProg(u)>=1,n=Math.min(10,(D.u[u]||{}).n|0),mini=evSeen(u)&&!EVOPEN;
+  if(!evSeen(u)){D.ev[u]=fkDay();save()}
+  var h='<div class="top"><div class="l"><button class="btn small stone" data-a="map">🗺️ 回地圖</button></div><div class="r"><div class="pill">⭐ '+(D.stars|0)+'</div></div></div><div class="evh"><span class="evic">'+U.e+'</span><div><h2 style="margin:0">'+esc(U.r)+'</h2><div class="evsub">單元 '+u+'・'+esc(U.n)+'・試煉 '+n+' / 10'+(lit?'・🚩 點亮了':'')+'</div></div></div>';
+  h+='<div class="evcard'+(lit?' done':'')+(mini?' mini':'')+'"><button class="spk evspk" data-a="evread" aria-label="唸給我聽">🔊</button>'+
+    (lit?'<div class="evtag ok">✅ 事件解決了！</div><div class="evt">'+esc(E.ok)+'</div>'+(mini?'':'<div class="evold">（'+esc(E.t)+'）</div>')
+        :'<div class="evtag">📜 村子發生的事</div><div class="evt">'+esc(E.t)+'</div>')+'</div>';
+  if(mini)h+='<button class="btn small gray evmore" data-a="evmore">💡 看解題要點</button>';
+  else h+='<div class="evtips"><b>🗡️ 解題要點</b>'+E.tips.map(function(t,i){return '<span class="evtip"><i>'+NUMS[i]+'</i>'+esc(t)+'</span>'}).join('')+'</div>';
+  h+='<button class="btn bigstart" data-a="start" data-u="'+u+'">⚔️ 開始'+(lit?'練習':'幫忙')+'<small>'+esc(U.r)+'的 5 個試煉</small></button>';
+  app.innerHTML=h}
 /* ---------- 冒險地圖 ---------- */
 var MAPR={1:[430,330,120,'#a6dc74'],2:[650,440,88,'#f6c983'],3:[650,150,92,'#ee9a7e'],4:[870,470,84,'#a5ddaa'],5:[860,255,86,'#86cdf2'],
   6:[190,160,84,'#cfe0f0'],7:[170,470,92,'#f3dc9a'],8:[400,105,74,'#e8f1fb'],9:[470,560,74,'#bfe6a0'],10:[260,580,70,'#d8e8c8']};
@@ -359,17 +399,27 @@ function mapSVG(){var h='<svg viewBox="0 0 1040 680" aria-label="冒險地圖"><
   h+='<path d="'+blob(520,345,470,1.3)+'" fill="#f3e6bf"/><path d="'+blob(520,345,450,1.3)+'" fill="#cfe9a8"/>';
   var path=[1,2,4,5,3,1];h+='<path d="M'+path.map(function(u){return MAPR[u][0]+' '+MAPR[u][1]}).join(' L')+'" fill="none" stroke="#b08a5a" stroke-width="5" stroke-dasharray="2 14" stroke-linecap="round" opacity=".7"/>';
   Object.keys(MAPR).forEach(function(k){var u=+k,m=MAPR[u],U=QG.UNITS[u],soon=!!U.soon,p=soon?0:uProg(u),n=soon?0:Math.min(10,(D.u[u]||{}).n|0);
-    h+='<path d="'+blob(m[0],m[1],m[2],u*1.7)+'" fill="'+m[3]+'" stroke="#fff" stroke-width="5" opacity="'+(soon?.55:1)+'"/>';
+    h+=(soon?'<g>':'<g class="reg" data-a="region" data-u="'+u+'" role="button" aria-label="'+esc(U.r)+'">')+'<path d="'+blob(m[0],m[1],m[2],u*1.7)+'" fill="'+m[3]+'" stroke="#fff" stroke-width="5" opacity="'+(soon?.55:1)+'"/>';
     h+='<text x="'+m[0]+'" y="'+(m[1]-8)+'" font-size="'+(soon?40:54)+'" text-anchor="middle" opacity="'+(soon?.5:1)+'">'+U.e+'</text>';
     var fog=soon?.92:(1-p)*.6;if(fog>.02)h+=cloud(m[0],m[1]-14,m[2]/80,fog);
     var nm=U.r,w=nm.length*24+30;h+='<rect x="'+(m[0]-w/2)+'" y="'+(m[1]+12)+'" width="'+w+'" height="36" rx="18" fill="rgba(255,255,255,.92)"/><text x="'+m[0]+'" y="'+(m[1]+38)+'" font-size="22" font-weight="800" text-anchor="middle" fill="'+(soon?'#8a958e':'#2f3b35')+'" font-family="QuestRound,sans-serif">'+esc(nm)+'</text>';
     if(!soon)h+='<text x="'+m[0]+'" y="'+(m[1]+72)+'" font-size="20" font-weight="800" text-anchor="middle" fill="#1f6f67" font-family="QuestRound,sans-serif">'+(p>=1?'🚩 點亮了！':'試煉 '+n+' / 10')+'</text>';
     if(p>=1)h+='<g transform="translate('+(m[0]+m[2]*.55)+' '+(m[1]-m[2]*.55)+') scale(1.3)">'+heart(1).replace('<svg viewBox="0 0 34 32" aria-hidden="true">','').replace('</svg>','')+'</g>';
-    if(soon)h+='<text x="'+m[0]+'" y="'+(m[1]-6)+'" font-size="19" font-weight="800" text-anchor="middle" fill="#8a97a0" font-family="QuestRound,sans-serif">☁️ 迷霧中</text>'});
-  return h+'</svg>'}
+    if(soon)h+='<text x="'+m[0]+'" y="'+(m[1]-6)+'" font-size="19" font-weight="800" text-anchor="middle" fill="#8a97a0" font-family="QuestRound,sans-serif">☁️ 迷霧中</text>';h+='</g>'});
+  return h+shrineSVG()+'</svg>'}
+/* 地圖上固定的「修補神廟」：裂開的石板都放在這裡（右下角，數字是今天可以修的塊數） */
+function shrineSVG(){var due=fxDue().length,w=fxWait(),x=700,y=600,F='font-family="QuestRound,sans-serif" font-weight="800" text-anchor="middle"';
+  var h='<g class="shr" data-a="fix" role="button" aria-label="修補神廟"><ellipse cx="'+x+'" cy="'+(y+38)+'" rx="62" ry="12" fill="rgba(40,80,40,.18)"/>'+
+   '<path d="M'+(x-52)+' '+(y+36)+' L'+(x-40)+' '+(y-28)+' Q'+x+' '+(y-58)+' '+(x+40)+' '+(y-28)+' L'+(x+52)+' '+(y+36)+'Z" fill="#9aa7a6" stroke="#5f6b6a" stroke-width="4"/>'+
+   '<path d="M'+(x-24)+' '+(y-18)+' Q'+x+' '+(y-34)+' '+(x+24)+' '+(y-18)+' M'+(x-28)+' '+(y+2)+' H'+(x+28)+'" stroke="'+(due?'#ffb23d':'#5fe0d4')+'" stroke-width="4" fill="none" stroke-linecap="round" opacity=".9"/>'+
+   (due?'<path d="M'+(x+4)+' '+(y-40)+' l-10 18 l12 8 l-12 16 l8 14" stroke="#3d4544" stroke-width="4" fill="none" stroke-linejoin="round"/>':'<circle cx="'+x+'" cy="'+(y+16)+'" r="9" fill="#5fe0d4" opacity=".85"/>')+
+   '<rect x="'+(x-80)+'" y="'+(y+44)+'" width="160" height="34" rx="17" fill="rgba(255,255,255,.95)"/><text x="'+x+'" y="'+(y+69)+'" font-size="20" fill="#2f3b35" '+F+'>🪨 修補神廟</text>';
+  if(due)h+='<circle cx="'+(x+50)+'" cy="'+(y-40)+'" r="22" fill="#ef4b5f" stroke="#fff" stroke-width="4"/><text x="'+(x+50)+'" y="'+(y-32)+'" font-size="24" fill="#fff" '+F+'>'+due+'</text>';
+  h+='<text x="'+(x+70)+'" y="'+(y+18)+'" font-size="20" fill="'+(due?'#b5530f':'#1f6f67')+'" '+F.replace('middle','start')+'>'+(due?due+' 塊可以修':w?'🌙 明天再來 '+w+' 塊':'都修好了 ✨')+'</text>';
+  return h+'</g>'}
 /* ---------- 畫面 ---------- */
 function go(v){view=v;try{speechSynthesis.cancel()}catch(e){}render();window.scrollTo(0,0)}
-function render(){if(view==='home')home();else if(view==='map')mapView();else if(view==='shop')shopView();else if(view==='parent')parentView();else if(view==='trial')trialView();else if(view==='result')resultView();else home()}
+function render(){if(view==='home')home();else if(view==='map')mapView();else if(view==='region')regionView();else if(view==='shop')shopView();else if(view==='parent')parentView();else if(view==='trial')trialView();else if(view==='result')resultView();else home()}
 var LETTERS=['Brie，今天也和林克一起挑戰神廟的試煉吧！','每一個試煉都要先讀懂題目喔，慢慢來沒關係！','聽說卓拉領地的迷霧，被試煉的光照亮了一點點…','打開寶箱的時候，記得先想想「題目問什麼」！','波克布林又在搗蛋了，我們用數學打敗它們吧！'];
 function campHTML(){var o=SHOP.filter(function(it){return shOwn(it.id)}),h='<div class="camp"><span class="lbl">🏕️ 林克的營地</span>';
   if(!o.length)h+='<div class="emp">用 ⭐ 在星星商店買冒險用品，就會出現在這裡！</div>';
@@ -381,12 +431,12 @@ function home(){var due=fxDue().length,L=LETTERS[(new Date().getDate()+(D.seen|0
   '<div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px"><div style="font-size:22px;font-weight:800;color:#c4304a">心之容器</div>'+hearts()+'<div style="font-size:19px;color:#5c6b62">點亮一個地區，就多一顆 ❤️</div></div>'+
   '<button class="btn bigstart" data-a="start">⚔️ 開始試煉<small>5 個試煉・讀懂題目、打開寶箱</small></button>'+
   '<div class="tiles"><button class="tile" data-a="map"><span class="ic">🗺️</span>冒險地圖<small>點亮 '+litN()+' / 5 個地區</small></button>'+
-  '<button class="tile'+(due?' due':'')+'" data-a="fix"><span class="ic">🪨</span>裂開的石板<small>'+(due?due+' 塊等你修':Object.keys(D.fx).length?'明天再來修':'目前都好好的')+'</small></button>'+
+  '<button class="tile'+(due?' due':'')+'" data-a="fix"><span class="ic">🪨'+(due?'<b class="badge">'+due+'</b>':'')+'</span>裂開的石板<small>'+(due?due+' 塊等你修'+(fxWait()?'・🌙 明天再來 '+fxWait():''):fxWait()?'🌙 明天再來 '+fxWait()+' 塊':'目前都好好的')+'</small></button>'+
   '<button class="tile" data-a="shop"><span class="ic">🛍️</span>星星商店<small>可以用 ⭐ '+shBal()+'</small></button>'+
   '<button class="tile" data-a="parent"><span class="ic">⚙️</span>家長設定<small>單元・紀錄</small></button></div>'+campHTML();
   app.innerHTML=h}
-function mapView(){var h=topbar(true)+'<h2>🗺️ 冒險地圖</h2><div class="mid" style="margin-bottom:10px">每個地區完成 10 個試煉，迷霧就會散開，還會得到一顆 ❤️ 心之容器！</div><div class="mapw">'+mapSVG()+'</div><div class="mapleg">';
-  QG.READY.forEach(function(u){var U=QG.UNITS[u],n=(D.u[u]||{}).n|0,on=D.units.indexOf(u)>=0;h+='<div>'+U.e+' <b>'+U.r+'</b>・'+U.n+(on?'':'（家長設定沒有選）')+'<div class="bar"><i style="width:'+Math.round(uProg(u)*100)+'%"></i></div><small style="color:#5c6b62">完成 '+n+' 個試煉'+(n>=10?' 🚩':'')+'</small></div>'});
+function mapView(){var h=topbar(true)+'<h2>🗺️ 冒險地圖</h2><div class="mid" style="margin-bottom:10px">點一個地區，看看村子發生什麼事！完成 10 個試煉，迷霧就會散開，還會得到一顆 ❤️</div><div class="mapw">'+mapSVG()+'</div><div class="mapleg">';
+  QG.READY.forEach(function(u){var U=QG.UNITS[u],n=(D.u[u]||{}).n|0,on=D.units.indexOf(u)>=0;h+='<div class="legi" data-a="region" data-u="'+u+'">'+U.e+' <b>'+U.r+'</b>・'+U.n+(on?'':'（家長設定沒有選）')+'<div class="bar"><i style="width:'+Math.round(uProg(u)*100)+'%"></i></div><small style="color:#5c6b62">完成 '+n+' 個試煉'+(n>=10?' 🚩':'')+'</small></div>'});
   app.innerHTML=h+'<div style="grid-column:span 2;color:#7d8a93">☁️ 利特村、格魯德小鎮⋯還在迷霧裡，以後學到新的單元就會開放！</div></div><button class="btn" style="margin-top:14px" data-a="start">⚔️ 去挑戰試煉</button>'}
 var SHASK=null;
 function shopView(){var bal=shBal(),h=topbar(true)+'<h2>🛍️ 星星商店</h2><div class="shbal">可以用 ⭐ <b>'+bal+'</b> 顆<small>總共拿過 ⭐ '+(D.stars|0)+' 顆</small></div>'+
@@ -399,9 +449,9 @@ function shopView(){var bal=shBal(),h=topbar(true)+'<h2>🛍️ 星星商店</h2
   app.innerHTML=h+'</div><button class="btn stone" style="margin-top:16px" data-a="home">🏕️ 回營地看看</button>'}
 /* ---------- 試煉 ---------- */
 var SL={ask:'問什麼',eq:'列算式',calc:'計算',check:'驗算',ans:'寫答案',pick:'找線索',extra:'用不到的數',spot:'哪裡錯了',qpick:'選問句',ask2:'再問什麼',eq2:'再列式',calc2:'再計算',ans2:'再寫答案'},NUMS='①②③④⑤⑥⑦⑧';
-function startRound(){var avoid={};for(var k in D.fx)avoid[k]=1;var q=QG.round(D.units,5,avoid);
+function startRound(reg){var avoid={};for(var k in D.fx)avoid[k]=1;reg=+reg||0;if(!QG.UNITS[reg]||QG.READY.indexOf(reg)<0)reg=0;var q=QG.round(reg?[reg]:D.units,5,avoid);
   q.forEach(function(P){if(P.check&&D.chk===false&&String(P.id).indexOf('chk')!==0){P.check=null;P.steps=P.steps.filter(function(s){return s!=='check'})}});
-  G={q:q,i:0,fix:false,first:0,st:0,done:[],fixed:0,better:0};D.seen=(D.seen|0)+1;save();newTrial();go('trial')}
+  G={q:q,i:0,fix:false,first:0,st:0,done:[],fixed:0,better:0,reg:reg};D.seen=(D.seen|0)+1;save();newTrial();go('trial')}
 function startFix(){var ks=fxDue().slice(0,5);if(!ks.length){toast(Object.keys(D.fx).length?'石板今天已經修過了，明天再來喔！':'目前沒有裂開的石板 👍');return}
   G={q:ks.map(function(k){var P=JSON.parse(JSON.stringify(D.fx[k].q));P.key=k;return P}),i:0,fix:true,first:0,st:0,done:[],fixed:0,better:0};
   G.q.forEach(function(P){if(P.ask)P.ask.opts=shuffle(P.ask.opts);if(P.eq)P.eq.opts=shuffle(P.eq.opts);if(P.ans&&P.ans.opts)P.ans.opts=shuffle(P.ans.opts);
@@ -516,13 +566,14 @@ var scDraw=null;function scrInit(){var c=$('#scc');if(!c)return;var r=c.parentNo
   c.onpointerdown=function(e){on=true;var q=p(e);x.beginPath();x.moveTo(q[0],q[1]);try{c.setPointerCapture(e.pointerId)}catch(z){}};
   c.onpointermove=function(e){if(!on)return;var q=p(e);x.lineTo(q[0],q[1]);x.stroke()};c.onpointerup=c.onpointercancel=function(){on=false}}
 function trialDone(){var P=S.P,first=!S.miss,st=first?1:0,fx=0;D.stars=(+D.stars||0)+st;G.st+=st;if(first)G.first++;
-  var o=D.u[P.u]||{n:0,f:0};o.n++;if(first)o.f++;D.u[P.u]=o;
+  var o=D.u[P.u]||{n:0,f:0};o.n++;if(first)o.f++;o.t=now();D.u[P.u]=o;
+  if(P.think&&!G.fix){var tk=D.tk[P.think]||{c:0,w:0};if(first)tk.c++;else tk.w++;D.tk[P.think]=tk}
   if(G.fix){if(first){fx=fkOk(D.fx,P.key);if(fx===2)G.fixed++;else G.better++}else fkMiss(D.fx,P.key,stripP(P))}
   else{sxLog(first);if(first){if(D.fx[P.key])fkOk(D.fx,P.key)}else fkMiss(D.fx,P.key,stripP(P))}
   G.done.push({u:P.u,f:first});save();sndChest();
   var U=QG.UNITS[P.u],n=Math.min(10,o.n),lit=o.n===10;
   overlay('chov',chestSVG()+'<div class="rw">'+(first?'試煉完成！寶箱裡有 ⭐ 1 顆':'試煉完成！')+'<small>'+(first?'一次就做對，太厲害了！':G.fix?'這塊石板明天再來修一次，就會修好喔！':'下次一次就做對，寶箱裡就會有星星喔！這題會變成 🪨 裂開的石板，明天再來修。')+'</small></div>'+
-   '<div class="mid" style="margin:8px 0 14px">'+U.e+' '+esc(U.r)+'：試煉 '+n+' / 10'+(lit?'<br><b style="color:#c4304a">🚩 迷霧散開了！得到一顆 ❤️ 心之容器！</b>':'')+(G.fix&&fx===2?'<br><b style="color:#1f8a80">🪨 石板修好了！</b>':'')+'</div>'+
+   '<div class="mid" style="margin:8px 0 14px">'+U.e+' '+esc(U.r)+'：試煉 '+n+' / 10'+(lit?'<br><b style="color:#c4304a">🚩 迷霧散開了！得到一顆 ❤️ 心之容器！</b>'+(EV[P.u]?'<br><b style="color:#1f8a80">✅ '+esc(EV[P.u].ok)+'</b>':''):'')+(G.fix&&fx===2?'<br><b style="color:#1f8a80">🪨 石板修好了！</b>':'')+'</div>'+
    '<button class="btn" data-a="next">'+(G.i+1>=G.q.length?'🏁 看看冒險結果':'下一個試煉 ➜')+'</button>');
   setTimeout(function(){confetti(first?70:30)},500);if(lit)setTimeout(function(){sndWin();confetti(120)},1100)}
 function stripP(P){var c=JSON.parse(JSON.stringify(P));delete c.key;return c}
@@ -535,7 +586,7 @@ function resultView(){var p=G.first/G.q.length,us={};G.done.forEach(function(d){
   '<div class="say" style="justify-content:center">'+sprite()+'<div class="bub">一次就做對 <b>'+G.first+' / '+G.q.length+'</b> 個試煉<br>這次拿到 ⭐ <b>'+G.st+'</b> 顆'+(G.bonus?'（全部一次就對 +3）':'')+
   (G.fix?'<br>修好 <b>'+G.fixed+'</b> 塊石板'+(G.better?'，'+G.better+' 塊明天再修一次就好':''):'')+'<br>'+(p===1?'讀題、列式、寫答案，全部都好棒！':'慢慢讀題，一步一步來就對了！')+'</div></div>'+
   '<div class="card">'+Object.keys(us).map(function(u){var U=QG.UNITS[u];return '<div class="srow"><span class="nm">'+U.e+' '+U.r+'</span><div class="bar"><i style="width:'+Math.round(uProg(u)*100)+'%"></i></div><span style="width:120px;text-align:right">'+Math.min(10,(D.u[u]||{}).n|0)+' / 10</span></div>'}).join('')+'</div>'+
-  '<div class="grid g3"><button class="btn" data-a="'+(G.fix?'fix':'start')+'">'+(G.fix?'🪨 再修一次':'⚔️ 再冒險一次')+'</button><button class="btn blue" data-a="map">🗺️ 冒險地圖</button><button class="btn stone" data-a="home">🏕️ 回營地</button></div></div>';
+  '<div class="grid g3"><button class="btn" data-a="'+(G.fix?'fix':'start')+'"'+(G.reg?' data-u="'+G.reg+'"':'')+'>'+(G.fix?'🪨 再修一次':'⚔️ 再冒險一次')+'</button><button class="btn blue" data-a="map">🗺️ 冒險地圖</button><button class="btn stone" data-a="home">🏕️ 回營地</button></div></div>';
   app.innerHTML=h}
 /* ---------- 家長設定 ---------- */
 function pct(o){var n=o?(o.c+o.w):0;return n?Math.round(o.c/n*100):null}
@@ -548,6 +599,8 @@ function parentView(){var h=topbar(true)+'<h2>⚙️ 家長設定</h2><div class
   var st=D.st||{},rows=[['ask','① 看懂題目問什麼'],['eq','② 選對算式'],['calc','③ 計算'],['check','🔍 驗算'],['ans','✍️ 寫對答案'],['pick','🔎 數字線索'],['extra','哪個數字用不到'],['spot','幫林克找錯'],['qpick','選對的問句']];
   h+='<div class="card"><b style="font-size:24px">📈 哪一步最需要練習（第一次就做對的比例）</b>';
   rows.forEach(function(r){var p=pct(st[r[0]]),n=st[r[0]]?st[r[0]].c+st[r[0]].w:0;h+='<div class="srow"><span class="nm">'+r[1]+'</span>'+(n?'<div class="bar"><i style="width:'+p+'%;background:'+(p>=85?'#5cbf4a':p>=60?'#ffc23d':'#ef6b6b')+'"></i></div><span style="width:130px;text-align:right">'+p+'%・'+n+' 次</span>':'<span style="flex:1;color:#8a958e">還沒練過</span>')+'</div>'});
+  var tkr=[['story','同一則故事兩問'],['extra','哪個數字用不到'],['err','幫林克找錯'],['qpick','選對的問句']],tk=D.tk||{};
+  h+='<div style="font-size:19px;margin-top:8px;color:#4d5f55">🧩 思考石板・整題一次就做對：'+tkr.map(function(r){var o=tk[r[0]],n=o?o.c+o.w:0;return r[1]+' '+(n?o.c+' / '+n:'—')}).join('　')+'</div>';
   h+='<div style="font-size:20px;margin-top:8px;line-height:1.6">✍️ 把<b>驗算的結果</b>當成答案：<b>'+(D.trap|0)+'</b> 次（都有提醒她「題目問的是什麼」）<br>✍️ 把<b>題目裡的數</b>直接當答案：<b>'+(D.giv|0)+'</b> 次</div>';
   h+='<div style="font-size:20px;margin-top:8px">'+QG.READY.map(function(u){var o=D.u[u]||{n:0,f:0};return QG.UNITS[u].e+' 單元 '+u+'：'+o.n+' 題（一次就對 '+o.f+'）'}).join('<br>')+'</div>';
   var days={};(D.hist||[]).forEach(function(x){var d=fkDay(x.t);days[d]=(days[d]||0)+1});var last=[];for(var i=6;i>=0;i--){var dd=fkDay(now()-i*864e5);last.push(dd.slice(5).replace('-','/')+'：'+(days[dd]||0)+' 輪')}
@@ -563,7 +616,8 @@ function doImport(txt,mode,q){var o;try{o=JSON.parse(String(txt).trim())}catch(e
   if(mode==='replace'){if(!q&&!confirm('用匯入的紀錄取代目前的紀錄嗎？'))return;if(!q)try{BX.reset()}catch(e){}
     var b=blank();for(var k in b)if(o[k]!==undefined)b[k]=o[k];localStorage.setItem(KEY,JSON.stringify(b));load()}
   else{var inc=blank(),k2;for(k2 in inc)if(o[k2]!==undefined)inc[k2]=o[k2];
-    Object.keys(inc.u||{}).forEach(function(u){var x=D.u[u],y=inc.u[u];if(!y||typeof y!=='object')return;if(!x||(+y.n||0)>(+x.n||0))D.u[u]={n:+y.n||0,f:+y.f||0}});
+    Object.keys(inc.u||{}).forEach(function(u){var x=D.u[u],y=inc.u[u];if(!y||typeof y!=='object')return;var t=Math.max(x&&+x.t||0,+y.t||0);if(!x||(+y.n||0)>(+x.n||0))D.u[u]={n:+y.n||0,f:+y.f||0};if(t)D.u[u].t=t});
+    D.tk=stMerge(D.tk,inc.tk);var ev=inc.ev&&typeof inc.ev==='object'?inc.ev:{};Object.keys(ev).forEach(function(k){if(FK_RE.test(String(ev[k]))&&!(D.ev[k]>=ev[k]))D.ev[k]=String(ev[k])});
     D.st=stMerge(D.st,inc.st);D.trap=Math.max(D.trap|0,inc.trap|0);D.giv=Math.max(D.giv|0,inc.giv|0);D.seen=Math.max(D.seen|0,inc.seen|0);
     var seen={},all=(D.hist||[]).concat(Array.isArray(inc.hist)?inc.hist:[]).filter(function(x){if(!x||!+x.t||seen[x.t])return false;seen[x.t]=1;return true});all.sort(function(a,b){return a.t-b.t});D.hist=all.slice(-60);
     D.stars=Math.max(+D.stars||0,+inc.stars||0);D.stv=1;D.shop=shMerge(D.shop,inc.shop);D.fx=fkMerge(D.fx,inc.fx)}
@@ -572,7 +626,10 @@ function doImport(txt,mode,q){var o;try{o=JSON.parse(String(txt).trim())}catch(e
 document.addEventListener('click',function(e){var el=e.target.closest('[data-a]');if(!el)return;var a=el.dataset.a;ac();
   switch(a){
     case 'home':G=null;S=null;go('home');break;
-    case 'start':{var o=$('#chov');if(o)o.remove();startRound();break}
+    case 'start':{var o=$('#chov');if(o)o.remove();startRound(el.dataset.u);break}
+    case 'region':REG=+el.dataset.u;EVOPEN=false;sndTap();go('region');break;
+    case 'evmore':EVOPEN=true;regionView();break;
+    case 'evread':speak(evSpeak(REG));break;
     case 'fix':startFix();break;
     case 'map':go('map');break;
     case 'shop':SHASK=null;go('shop');break;
@@ -676,7 +733,7 @@ function sxShow(e){if($('#sxov'))return;var n=$('#nudge');if(n)n.remove();var gc
 
 
 window.__q={D:function(){return D},G:function(){return G},S:function(){return S},go:go,startRound:startRound,startFix:startFix,onOpt:onOpt,onKey:onKey,onTile:onTile,onXchip:onXchip,onXgo:onXgo,submit:submit,load:load,save:save,
-  doImport:doImport,exportText:exportText,fxDue:fxDue,x:{ev:sxEval,ck:sxCheck,take:sxTake,sync:sxSync},nextTrial:nextTrial,trialDone:trialDone,setD:function(x){D=x;save()}};
+  doImport:doImport,exportText:exportText,fxDue:fxDue,fxWait:fxWait,x:{ev:sxEval,ck:sxCheck,take:sxTake,sync:sxSync},nextTrial:nextTrial,trialDone:trialDone,setD:function(x){D=x;save()}};
 load();sxSync();
 (document.fonts&&document.fonts.load?document.fonts.load('40px QuestRound','林克0').catch(function(){}):Promise.resolve()).then(function(){render()});
 if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
@@ -797,7 +854,7 @@ var BX=(function(){
   return {init:init,run:run,reset:reset,ui:ui,link:link,_sm:sm}
 })();
 
-BX.init({a:'quest',ex:exportText,im:function(t,m){doImport(t,m,1)},sk:SX_KEY,ck:SX_CFG,idle:function(){return ['home','map','parent','shop'].indexOf(view)>=0},re:function(){render()}});
+BX.init({a:'quest',ex:exportText,im:function(t,m){doImport(t,m,1)},sk:SX_KEY,ck:SX_CFG,idle:function(){return ['home','map','parent','shop','region'].indexOf(view)>=0},re:function(){render()}});
 })();
 </script>
 </body>
