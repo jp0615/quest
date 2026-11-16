@@ -1,4 +1,4 @@
-/* 試煉題目產生器（國小二上 單元 1～5，一步驟應用題）。瀏覽器：window.QG；Node：module.exports */
+/* 試煉題目產生器（國小二上 單元 1～5 一步驟應用題、單元 6 加減兩步驟）。瀏覽器：window.QG；Node：module.exports */
 (function(root){
 'use strict';
 var R=Math.random;
@@ -8,8 +8,8 @@ function pick(a){return a[Math.floor(R()*a.length)]}
 function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(R()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 var MI='−',BOX='□';
 var UNITS={1:{n:'200以內的數',r:'海拉魯平原',e:'🌾'},2:{n:'二位數的加減',r:'卡卡利科村',e:'🏮'},3:{n:'公分',r:'鼓隆城',e:'🌋'},4:{n:'加減應用',r:'哈特諾村',e:'🏡'},5:{n:'容量',r:'卓拉領地',e:'💧'},
-  6:{n:'兩步驟的應用',r:'利特村',e:'🪶',soon:1},7:{n:'乘法',r:'格魯德小鎮',e:'🏜️',soon:1},8:{n:'更多冒險',r:'海布拉地區',e:'❄️',soon:1},9:{n:'更多冒險',r:'費羅尼地區',e:'🌴',soon:1},10:{n:'更多冒險',r:'拉聶爾地區',e:'⛰️',soon:1}};
-var READY=[1,2,3,4,5];
+  6:{n:'加減兩步驟',r:'利特村',e:'🪶'},7:{n:'乘法',r:'格魯德小鎮',e:'🏜️',soon:1},8:{n:'更多冒險',r:'海布拉地區',e:'❄️',soon:1},9:{n:'更多冒險',r:'費羅尼地區',e:'🌴',soon:1},10:{n:'更多冒險',r:'拉聶爾地區',e:'⛰️',soon:1}};
+var READY=[1,2,3,4,5,6];
 var NAMES=['林克','薩爾達','林克','薩爾達','Brie','小美','小安','小樂','小宇','小晴','小雨','小風','小花','小葵'];
 function names2(){var a=pick(NAMES),b;do{b=pick(NAMES)}while(b===a);return [a,b]}
 var ITEMS=[{it:'餅乾',un:'片',v:'吃掉'},{it:'貼紙',un:'張',v:'送給同學'},{it:'彈珠',un:'顆',v:'送給弟弟'},{it:'貝殼',un:'個',v:'送給朋友'},
@@ -324,6 +324,7 @@ function storyTwo(u,kind){
   return packStory(u,'stake',ctx,[partOf(P1),partOf(P2)])}
 
 function thinkStory(u){
+  if(u===6)return null; /* 兩步驟本身就是分步驟問，不另外出「同一則故事換問題」 */
   if(u===1)return storyU1();
   if(u===3)return storyTwo(3,'len');
   if(u===5)return storyTwo(5,'cup');
@@ -337,6 +338,7 @@ function thinkExtra(u){
   if(!P)return null;
   var avoid=(P.nums||[]).concat([P.ans,P.ansV]).map(function(x){return +x}).filter(function(x){return x===x});
   if(P.v)['T','a','b','B','S','d'].forEach(function(k){if(P.v[k]!=null)avoid.push(+P.v[k])});
+  if(P.mid!=null)avoid.push(+P.mid);
   var bits=extraBits(avoid);if(!bits.length)return null;
   /* 多餘數字不能剛好等於答案 */
   if(bits.some(function(b){return b.n===P.ans||b.n===P.ansV}))return null;
@@ -349,6 +351,7 @@ function thinkExtra(u){
   if(chips.filter(function(c){return !c.ok}).length<1||chips.filter(function(c){return c.ok}).length<1)return null;
   /* 插入 extra 步驟：問什麼之後 */
   var ix=P.steps.indexOf('ask');P.steps=P.steps.slice();P.steps.splice(ix<0?0:ix+1,0,'extra');
+  if(P.two&&P.bing){P.steps=P.steps.filter(function(x){return x!=='bing2'});delete P.bing;delete P.bingS}  /* 兩步驟＋用不到的數就不再加併式，步驟不要太長 */
   P.think='extra';P.junk=bits.map(function(b){return b.n});P.extra={opts:shuf(chips),need:bits.length};
   P.why=P.why||{};P.why.extra='跟最後的問題沒有關係的是：'+bits.map(function(b){return b.t}).join('、')+'。題目問的是「'+P.qs+'」。';
   P.id='x'+P.id;P.key='extra|'+P.key+'|'+P.junk.join(',');
@@ -361,6 +364,7 @@ function wrongCalc(a,op,b,ans){
   w=ans+1;return w===ans?ans+2:w}
 
 function thinkErr(u){
+  if(u===6)return thinkErr6();
   var wantCheck=u!==1 && R()<((u===4)?.7:.45);
   var P=null,k=0,id;
   while(!P&&k<30){k++;P=u<=3?GEN[u](u===2||u===3?wantCheck:undefined):GEN[u]();
@@ -416,6 +420,7 @@ function thinkErr(u){
   return P}
 
 function thinkQpick(u){
+  if(u===6)return thinkQpick6();
   var P=null,k=0,right,wrongs;
   while(!P&&k<30){k++;P=GEN[u]();
     if(!P||P.id==='riddle'||P.id==='pv'||P.id==='cupwho'||P.id==='big'||!P.eq||!P.ask||typeof P.ans!=='number'){P=null;continue}
@@ -441,12 +446,117 @@ function thinkMake(u,typ){var p=null,k=0,fn={story:thinkStory,extra:thinkExtra,e
   if(!fn||!GEN[u])return null;while(!p&&k<12){try{p=fn(u)}catch(e){p=null}k++}return p?tidy(p):null}
 
 
+/* ---------- 單元 6：加減兩步驟（6-1 加法兩步驟、6-2 減法兩步驟、6-3 加減兩步驟） ----------
+   一題分兩步：先問「這題最後要找什麼」，再「第一步」先算中間的數，「第二步」再算答案；有時再把兩步寫成一個算式（併式）。 */
+var U6NM=['林克','薩爾達','Brie','小美','小安','小樂','小宇','小晴'];
+function u6names(){var a=pick(U6NM),b;do{b=pick(U6NM)}while(b===a);return [a,b]}
+function opS(op){return op==='+'?'+':MI}
+/* 一個步驟用 core() 做成「一步驟」的格式（算式選項、線段圖、提示都沿用） */
+function u6step(kind,unk,v,lab,sq,unit,q){
+  var o={u:6,id:'u6s',kind:kind,unk:unk,v:v,ctx:'',qs:sq,q:q||(kind==='pw'?{T:'合起來',a:'第一部分',b:'第二部分'}:{B:'多的',S:'少的',d:'相差'}),lab:lab,unit:unit};
+  var P=core(o);
+  return {sq:sq,ans:P.ans,eq:P.eq,canon:P.canon,eff:P.eff,kind:P.kind,unk:P.unk,v:P.v,lab:P.lab,bar:P.bar,why:{eq:P.why.eq,calc:P.why.calc},nums:P.nums,unit:unit}}
+function pwStep(op,x,y,labs,sq,unit){ /* op '+'：x 加上 y；'-'：x 拿掉 y */
+  if(op==='+')return u6step('pw','T',{T:x+y,a:x,b:y},{T:labs[2],a:labs[0],b:labs[1]},sq,unit);
+  return u6step('pw','b',{T:x,a:y,b:x-y},{T:labs[0],a:labs[1],b:labs[2]},sq,unit)}
+/* 數字：x op1 y = m，m op2 z = f；全部在 1～200，三個已知數、中間數、答案都不一樣 */
+function u6nums(op1,op2,cmp){for(var k=0;k<400;k++){
+    var x=cmp?ri(25,99):(op1==='+'?ri(15,99):ri(40,150)),y=ri(6,op1==='-'?Math.min(60,x-10):60),z=cmp?x:ri(5,60),m=val(x,op1,y);
+    if(cmp){z=x;m=val(x,op1,y);var f0=x+m;if(m<5||f0>200)continue;if(new Set([x,y,m,f0]).size<4)continue;return {x:x,y:y,z:z,m:m,f:f0}}
+    if(m<5||m>200)continue;if(op2==='-'&&z>m-5)continue;var f=val(m,op2,z);if(f<1||f>200)continue;
+    if(new Set([x,y,z,m,f]).size<5)continue;return {x:x,y:y,z:z,m:m,f:f}}
+  return null}
+/* 情境：t = {id,sub,op1,op2,cmp,ctx,qs,mq(第一步問句),wq(另一個不是題目要問的問句),unit,l1,l2(線段圖標籤)} */
+function u6ctx(op1,op2,cmp){var it=pick(ITEMS),nm=u6names(),g=pick(GIVERS),n=nm[0],n2=nm[1],un=it.un,vb=it.v,c;
+  var th=shuf(THINGS),T=[];
+  if(cmp&&op1==='+')T.push({id:'aacmp',ctx:n2+'有 {x} '+un+it.it+'，'+n+'比'+n2+'多 {y} '+un+'。',qs:'兩個人一共有幾'+un+'？',mq:n+'有幾'+un,wq:n+'比'+n2+'多幾'+un,unit:un,
+    s1:function(N){return u6step('cmp','B',{S:N.x,d:N.y,B:N.m},{B:n,S:n2,d:'多'},n+'有幾'+un+'？',un)},
+    s2:function(N){return u6step('pw','T',{T:N.f,a:N.x,b:N.m},{T:'一共',a:n2,b:n},'兩個人一共有幾'+un+'？',un)}});
+  if(cmp&&op1==='-')T.push({id:'smcmp',ctx:n+'有 {x} 元，'+n2+'比'+n+'少 {y} 元。',qs:'兩個人一共有幾元？',mq:n2+'有幾元',wq:n2+'比'+n+'少幾元',unit:'元',
+    s1:function(N){return u6step('cmp','S',{B:N.x,d:N.y,S:N.m},{B:n,S:n2,d:'少'},n2+'有幾元？','元')},
+    s2:function(N){return u6step('pw','T',{T:N.f,a:N.x,b:N.m},{T:'一共',a:n,b:n2},'兩個人一共有幾元？','元')}});
+  if(cmp)return pick(T);
+  if(op1==='+'&&op2==='+'){
+    T.push({id:'aaget',ctx:n+'有 {x} '+un+it.it+'，'+g+'給'+n+' {y} '+un+'，'+n+'又撿到 {z} '+un+'。',qs:n+'現在有幾'+un+'？',mq:g+'給了以後，'+n+'有幾'+un,wq:n+'撿到幾'+un,unit:un,l1:['原本','給的','給了以後'],l2:['給了以後','撿到','現在']});
+    T.push({id:'aacart',ctx:'馬車上有 {x} 人，第一站上來 {y} 人，第二站又上來 {z} 人。',qs:'現在馬車上有幾人？',mq:'第一站上來以後，馬車上有幾人',wq:'兩站一共上來幾人',unit:'人',l1:['原本','第一站上來','第一站以後'],l2:['第一站以後','第二站上來','現在']});
+    T.push({id:'aafarm',ctx:'哈特諾村的田裡，第一天採了 {x} 根紅蘿蔔，第二天採了 {y} 根，第三天又採了 {z} 根。',qs:'三天一共採了幾根？',mq:'前兩天一共採了幾根',wq:'第三天比第二天多採幾根',unit:'根',l1:['第一天','第二天','前兩天'],l2:['前兩天','第三天','三天一共']})}
+  else if(op1==='-'&&op2==='-'){
+    T.push({id:'ssbuy',ctx:n+'有 {x} 元，買了一個 {y} 元的'+th[0]+'，又買了一個 {z} 元的'+th[1]+'。',qs:n+'還剩下幾元？',mq:'買了'+th[0]+'以後，還剩下幾元',wq:th[0]+'和'+th[1]+'一共幾元',unit:'元',l1:['原本的錢',th[0],'剩下'],l2:['剩下',th[1],'最後剩下']});
+    T.push({id:'ssarrow',ctx:'林克的箭袋裡有 {x} 枝箭，第一次射出 {y} 枝，第二次又射出 {z} 枝。',qs:'箭袋裡還剩下幾枝箭？',mq:'第一次射完，還剩下幾枝',wq:'兩次一共射出幾枝',unit:'枝',l1:['原本','第一次射出','剩下'],l2:['剩下','第二次射出','最後剩下']});
+    T.push({id:'sstake',ctx:n+'有 {x} '+un+it.it+'，'+vb+' {y} '+un+'，又'+vb+' {z} '+un+'。',qs:n+'還剩下幾'+un+'？',mq:'第一次'+vb+'以後，還剩下幾'+un,wq:'兩次一共'+vb+'幾'+un,unit:un,l1:['原本','第一次','剩下'],l2:['剩下','第二次','最後剩下']})}
+  else if(op1==='+'){
+    T.push({id:'asgive',ctx:n+'有 {x} '+un+it.it+'，'+g+'又給'+n+' {y} '+un+'，後來'+n+vb+' {z} '+un+'。',qs:n+'還剩下幾'+un+'？',mq:g+'給了以後，'+n+'有幾'+un,wq:n+vb+'幾'+un,unit:un,l1:['原本','給的','給了以後'],l2:['給了以後',vb,'剩下']});
+    T.push({id:'asrito',ctx:'利特族的郵差包包裡有 {x} 封信，在卡卡利科村收到 {y} 封，到了哈特諾村送出 {z} 封。',qs:'包包裡現在有幾封信？',mq:'收到信以後，包包裡有幾封',wq:'收到的比送出的多幾封',unit:'封',l1:['原本','收到','收到以後'],l2:['收到以後','送出','現在']});
+    T.push({id:'asapple',ctx:'林克有 {x} 顆蘋果，又買了 {y} 顆，煮料理用掉 {z} 顆。',qs:'林克還剩下幾顆蘋果？',mq:'買了以後，林克有幾顆',wq:'林克用掉幾顆',unit:'顆',l1:['原本','買的','買了以後'],l2:['買了以後','用掉','剩下']})}
+  else{
+    T.push({id:'sause',ctx:n+'有 {x} '+un+it.it+'，'+vb+' {y} '+un+'，'+g+'又給'+n+' {z} '+un+'。',qs:n+'現在有幾'+un+'？',mq:vb+'以後，還剩下幾'+un,wq:g+'給了幾'+un,unit:un,l1:['原本',vb,'剩下'],l2:['剩下','又給的','現在']});
+    T.push({id:'sacart',ctx:'馬車上有 {x} 人，到了村子下車 {y} 人，又上車 {z} 人。',qs:'現在馬車上有幾人？',mq:'下車以後，馬車上還有幾人',wq:'上車的比下車的少幾人',unit:'人',l1:['原本','下車','下車以後'],l2:['下車以後','上車','現在']});
+    T.push({id:'sarupee',ctx:n+'有 {x} 元，買了一個 {y} 元的'+th[0]+'，'+g+'又給'+n+' {z} 元。',qs:n+'現在有幾元？',mq:'買了'+th[0]+'以後，還剩下幾元',wq:th[0]+'是幾元',unit:'元',l1:['原本的錢',th[0],'剩下'],l2:['剩下','又給的','現在']})}
+  return pick(T)}
+/* 併式選項：對的一個＋兩個常見的錯（加減用反、只算一步） */
+function bingOpts(N,op1,op2,cmp){var right,c=[],L=[];
+  function s(a,o1,b,o2,d){return a+' '+opS(o1)+' '+b+(o2?' '+opS(o2)+' '+d:'')+' = □'}
+  function ev(a,o1,b,o2,d){var r=val(a,o1,b);if(r<0)return -1;if(!o2)return r;return val(r,o2,d)}
+  if(cmp){right=s(N.x,'+',N.x,op1,N.y);c.push([N.x,op1,N.y]);c.push([N.x,'+',N.y,op1==='+'?'-':'+',N.x]);c.push([N.x,'+',N.x,op1==='+'?'-':'+',N.y])}
+  else{right=s(N.x,op1,N.y,op2,N.z);var f1=op1==='+'?'-':'+',f2=op2==='+'?'-':'+';c.push([N.x,op1,N.y,f2,N.z]);c.push([N.x,f1,N.y,op2,N.z]);c.push([N.x,op1,N.y]);c.push([N.x,f1,N.y,f2,N.z])}
+  c=shuf(c);var seen={};seen[right]=1;
+  c.forEach(function(a){if(L.length>=2)return;var r=ev(a[0],a[1],a[2],a[3],a[4]);if(r<0||r>200||r===N.f)return;var t=s(a[0],a[1],a[2],a[3],a[4]);if(seen[t])return;seen[t]=1;L.push({t:t,ok:false})});
+  if(L.length<1)return null;
+  return {right:right,opts:shuf([{t:right,ok:true}].concat(L))}}
+function u6base(sub){var op1,op2,cmp=false;
+  if(sub===1){op1='+';op2='+';if(R()<.3){cmp=true}}
+  else if(sub===2){op1='-';op2='-'}
+  else{if(R()<.2){cmp=true;op1='-';op2='+'}else if(R()<.5){op1='+';op2='-'}else{op1='-';op2='+'}}
+  var t=u6ctx(op1,op2,cmp),N=u6nums(op1,op2,cmp);if(!N)return null;
+  var fv={x:N.x,y:N.y,z:N.z},ctx=fill(t.ctx,fv),s1,s2;
+  if(cmp){s1=t.s1(N);s2=t.s2(N)}
+  else{s1=pwStep(op1,N.x,N.y,t.l1,t.mq+'？',t.unit);s2=pwStep(op2,N.m,N.z,t.l2,t.qs,t.unit)}
+  if(s1.ans!==N.m||s2.ans!==N.f)return null;
+  return {t:t,N:N,ctx:ctx,s1:s1,s2:s2,op1:op1,op2:op2,cmp:cmp,sub:sub,nums:cmp?[N.x,N.y]:[N.x,N.y,N.z]}}
+function u6(sub,bing){sub=sub||pick([1,2,3,3]);var B=null,k=0;while(!B&&k<20){B=u6base(sub);k++}if(!B)return null;
+  var t=B.t,N=B.N,un=t.unit;
+  var P={u:6,id:t.id,two:1,sub:'6-'+sub,ctx:B.ctx,qs:t.qs,ansQ:t.qs,unit:un,ans:N.f,mid:N.m,nums:B.nums,parts:[B.s1,B.s2],
+    ask:{opts:shuf([{t:t.qs.replace(/？$/,''),ok:true},{t:t.mq,ok:false},{t:t.wq,ok:false}])},kind:B.s2.kind,unk:B.s2.unk,v:B.s2.v,lab:B.s2.lab,bar:B.s2.bar,eff:B.s2.eff,canon:B.s2.canon};
+  P.steps=['ask','eq','calc','eq2','calc2','ans2'];
+  if(bing===undefined)bing=R()<.4;
+  if(bing){var bo=bingOpts(N,B.op1,B.op2,B.cmp);if(bo){P.bing={opts:bo.opts};P.bingS=bo.right;P.steps=['ask','eq','calc','eq2','calc2','bing2','ans2']}}
+  P.why={ask:'題目最後一句問「'+t.qs+'」。「'+t.mq+'」是要先算的第一步，還不是最後的答案喔！',
+    bing:'先算第一步 '+effTxt(B.s1.eff)+' = '+N.m+'，再'+(B.op2==='+'?'加上':'減掉')+'，從左邊算到右邊：'+(P.bingS||'').replace('□',String(N.f))+'。'};
+  P.key='two|'+t.id+'|'+N.x+'|'+N.y+'|'+N.z;
+  return P}
+/* 單元 6 的思考題：林克只算了第一步（最常見）、第二步列錯、第二步算錯、都對 */
+function thinkErr6(){var P=u6(undefined,false);if(!P)return null;var s1=P.parts[0],s2=P.parts[1],un=P.unit,ansU=un?' '+un:'',e1=s1.eff,e2=s2.eff;
+  var l1=effTxt(e1)+' = '+P.mid,ek=pick(['mid','mid','mid','mid','op2','op2','calc','none']),lines,opts,why,linkAns,wa;
+  var O={mid:{t:'只算了第一步，還沒算完',ok:false,k:'mid'},eq:{t:'第二步的算式列錯了',ok:false,k:'eq'},calc:{t:'算式對，可是算錯了',ok:false,k:'calc'},ok:{t:'其實都沒有錯',ok:false,k:'ok'}};
+  function mk(right){return ['mid','eq','calc','ok'].map(function(k){return {t:O[k].t,ok:k===right,k:k}})}
+  if(ek==='op2'){wa=e2.op==='+'?e2.a-e2.b:e2.a+e2.b;if(wa<0||wa>200||wa===P.ans||wa===P.mid)ek='mid'}
+  if(ek==='calc'){wa=wrongCalc(e2.a,e2.op,e2.b,P.ans);if(wa===P.mid||wa<0||wa>200)ek='mid'}
+  if(ek==='mid'){linkAns=P.mid;lines=[l1,'答：'+P.mid+ansU];opts=mk('mid');
+    why='林克只算到第一步「'+s1.sq+'」。題目問的是「'+P.qs+'」，還要再算第二步：'+effTxt(e2)+' = '+P.ans+'。'}
+  else if(ek==='op2'){linkAns=wa;lines=[l1,e2.a+' '+(e2.op==='+'?MI:'+')+' '+e2.b+' = '+wa,'答：'+wa+ansU];opts=mk('eq');
+    why='第一步是對的。第二步要用'+(e2.op==='+'?'加法':'減法')+'：'+effTxt(e2)+' = '+P.ans+'。林克用反了。'}
+  else if(ek==='calc'){linkAns=wa;lines=[l1,effTxt(e2)+' = '+wa,'答：'+wa+ansU];opts=mk('calc');
+    why='兩個算式都列對了，可是第二步 '+effTxt(e2)+' 算成 '+wa+' 了。再算一次，是 '+P.ans+'。'}
+  else{linkAns=P.ans;lines=[l1,effTxt(e2)+' = '+P.ans,'答：'+P.ans+ansU];opts=mk('ok');why='林克兩步都算對了，答案就是 '+P.ans+ansU+'。'}
+  var Q={u:6,id:'e'+P.id,think:'err',two:1,ctx:P.ctx,qs:P.qs,ansQ:P.qs,unit:un,ans:P.ans,mid:P.mid,nums:P.nums,eff:e2,canon:'',kind:'two',
+    err:{kind:ek,lines:lines,opts:shuf(opts),linkAns:linkAns},steps:['spot','ans'],linkAns:linkAns,_linkKind:ek==='mid'?'mid':'link'};
+  Q.why={spot:why,ans:'題目問的是「'+P.qs+'」，兩步都算完，答案是 '+P.ans+ansU+'。'};
+  Q.key='err|'+ek+'|'+P.key;return Q}
+/* 單元 6 的選對的問句：石板上是併式，要選出跟它一樣意思的問句 */
+function thinkQpick6(){var P=u6(undefined,true);if(!P||!P.bingS)return null;
+  var Q={u:6,id:'q'+P.id,think:'qpick',two:1,hideQs:true,showEq:true,ctx:P.ctx,qs:P.qs,ansQ:P.qs,unit:P.unit,ans:P.ans,mid:P.mid,nums:P.nums,canon:P.bingS,eff:P.parts[1].eff,
+    calc:{s:P.bingS,r:P.ans},steps:['qpick','calc','ans'],
+    qpick:{opts:shuf(P.ask.opts.map(function(o){return {t:o.t,ok:o.ok}}))}};
+  Q.why={qpick:'石板上的算式「'+P.bingS+'」有三個數，是兩步一起算到最後。「'+P.parts[0].sq.replace(/？$/,'')+'」只是第一步。正確的問句是「'+P.qs+'」。',
+    calc:'先算 '+effTxt(P.parts[0].eff)+' = '+P.mid+'，再算 '+effTxt(P.parts[1].eff)+'。',ans:'題目問的是「'+P.qs+'」，答案是 '+P.ans+(P.unit?' '+P.unit:'')+'。'};
+  Q.key='qpick|'+P.key;return Q}
+
 /* ---------- 對外 ---------- */
-var GEN={1:u1,2:function(){return u2(R()<.25)},3:function(){return u3(R()<.25)},4:u4,5:u5};
+var GEN={1:u1,2:function(){return u2(R()<.25)},3:function(){return u3(R()<.25)},4:u4,5:u5,6:function(){return u6()}};
 function sp(s){return typeof s==='string'?s.replace(/([A-Za-z])([\u4e00-\u9fff])/g,'$1 $2').replace(/([\u4e00-\u9fff])([A-Za-z])/g,'$1 $2'):s}
-function tidyOne(p){['ctx','qs','ansQ'].forEach(function(k){if(p[k])p[k]=sp(p[k])});if(p.ask)p.ask.opts.forEach(function(o){o.t=sp(o.t)});if(p.choice)p.choice.opts.forEach(function(o){o.t=sp(o.t)});if(p.ans&&p.ans.opts)p.ans.opts.forEach(function(o){o.t=sp(o.t)});
+function tidyOne(p){['ctx','qs','ansQ','sq'].forEach(function(k){if(p[k])p[k]=sp(p[k])});if(p.ask)p.ask.opts.forEach(function(o){o.t=sp(o.t)});if(p.choice)p.choice.opts.forEach(function(o){o.t=sp(o.t)});if(p.ans&&p.ans.opts)p.ans.opts.forEach(function(o){o.t=sp(o.t)});
   p.ansQ=p.ansQ||p.qs;if(p.ansV)p.ansV=sp(p.ansV);if(p.why)for(var k in p.why)p.why[k]=sp(p.why[k]);if(p.lab)for(var j in p.lab)p.lab[j]=sp(p.lab[j]);
-  if(p.extra)p.extra.opts.forEach(function(o){o.t=sp(o.t)});if(p.err){p.err.lines=p.err.lines.map(sp);p.err.opts.forEach(function(o){o.t=sp(o.t)})}if(p.qpick)p.qpick.opts.forEach(function(o){o.t=sp(o.t)});return p}
+  if(p.extra)p.extra.opts.forEach(function(o){o.t=sp(o.t)});if(p.err){p.err.lines=p.err.lines.map(sp);p.err.opts.forEach(function(o){o.t=sp(o.t)})}if(p.qpick)p.qpick.opts.forEach(function(o){o.t=sp(o.t)});if(p.bing)p.bing.opts.forEach(function(o){o.t=sp(o.t)});return p}
 function tidy(p){tidyOne(p);if(p.parts)p.parts.forEach(tidyOne);return p}
 function make(u){var p=null,k=0;while(!p&&k<20){p=GEN[u]();k++}return tidy(p)}
 function round(units,n,avoid){units=(units||READY).filter(function(u){return GEN[u]});if(!units.length)units=READY;var out=[],seen={},bag=[],k=0;avoid=avoid||{};
@@ -474,6 +584,7 @@ function ansHint(P,kind){var q='「'+(P.ansQ||P.qs)+'」';
   if(kind==='check')return '這是驗算的結果喔！驗算只是用來檢查的。題目問的是'+q+'，答案是你一開始算出來的那個數。';
   if(kind==='given')return '這個數是題目裡本來就有的喔！題目問的是'+q+'？';
   if(kind==='op')return '想一想：要用加法還是減法？題目問的是'+q+'。';
+  if(kind==='mid'&&P.two)return '這是第一步算出來的數喔！還要再算第二步。題目問的是'+q+'。';
   if(kind==='mid')return '這是上一題的答案喔！這一題問的不一樣：'+q+'。';
   if(kind==='junk')return '這個數字這題用不到喔！題目問的是'+q+'。';
   return '再看一次上面算出來的數，題目問的是'+q+'。'}
@@ -487,6 +598,6 @@ function speakText(P){var t=P.ctx||'';
   return t.replace(/□/g,'多少').replace(/−/g,'減').replace(/\+/g,'加').replace(/Brie/g,'布莉')}
 var THINK=['story','extra','err','qpick'];
 var api={setRand:setRand,UNITS:UNITS,READY:READY,THINK:THINK,make:make,thinkMake:thinkMake,round:round,eqTrue:eqTrue,eqStr:eqStr,eqEff:eqEff,allForms:allForms,ansKind:ansKind,ansHint:ansHint,
-  calcTip:calcTip,effTxt:effTxt,riddleWhy:riddleWhy,clueOK:clueOK,speakText:speakText,GEN:GEN,MI:MI,BOX:BOX,_u:{build:build,ctxBuy:ctxBuy,ctxCmp:ctxCmp,ctxPW:ctxPW,ctxMon:ctxMon,tidy:tidy,u1:u1,u2:u2,u3:u3,u4:u4,u5:u5,riddle:riddle,thinkStory:thinkStory,thinkExtra:thinkExtra,thinkErr:thinkErr,thinkQpick:thinkQpick,packStory:packStory,partOf:partOf}};
+  calcTip:calcTip,effTxt:effTxt,riddleWhy:riddleWhy,clueOK:clueOK,speakText:speakText,GEN:GEN,MI:MI,BOX:BOX,_u:{u6:u6,thinkErr6:thinkErr6,thinkQpick6:thinkQpick6,bingOpts:bingOpts,build:build,ctxBuy:ctxBuy,ctxCmp:ctxCmp,ctxPW:ctxPW,ctxMon:ctxMon,tidy:tidy,u1:u1,u2:u2,u3:u3,u4:u4,u5:u5,riddle:riddle,thinkStory:thinkStory,thinkExtra:thinkExtra,thinkErr:thinkErr,thinkQpick:thinkQpick,packStory:packStory,partOf:partOf}};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.QG=api;
 })(this);
