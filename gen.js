@@ -1,4 +1,4 @@
-/* 試煉題目產生器（國小二上 單元 1～5 一步驟應用題、單元 6 加減兩步驟）。瀏覽器：window.QG；Node：module.exports */
+/* 試煉題目產生器（國小二上 單元 1～5 一步驟應用題、單元 6 加減兩步驟、單元 7 乘法（一））。瀏覽器：window.QG；Node：module.exports */
 (function(root){
 'use strict';
 var R=Math.random;
@@ -8,8 +8,8 @@ function pick(a){return a[Math.floor(R()*a.length)]}
 function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(R()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 var MI='−',BOX='□';
 var UNITS={1:{n:'200以內的數',r:'海拉魯平原',e:'🌾'},2:{n:'二位數的加減',r:'卡卡利科村',e:'🏮'},3:{n:'公分',r:'鼓隆城',e:'🌋'},4:{n:'加減應用',r:'哈特諾村',e:'🏡'},5:{n:'容量',r:'卓拉領地',e:'💧'},
-  6:{n:'加減兩步驟',r:'利特村',e:'🪶'},7:{n:'乘法',r:'格魯德小鎮',e:'🏜️',soon:1},8:{n:'更多冒險',r:'海布拉地區',e:'❄️',soon:1},9:{n:'更多冒險',r:'費羅尼地區',e:'🌴',soon:1},10:{n:'更多冒險',r:'拉聶爾地區',e:'⛰️',soon:1}};
-var READY=[1,2,3,4,5,6];
+  6:{n:'加減兩步驟',r:'利特村',e:'🪶'},7:{n:'乘法（一）',r:'格魯德小鎮',e:'🏜️'},8:{n:'更多冒險',r:'海布拉地區',e:'❄️',soon:1},9:{n:'更多冒險',r:'費羅尼地區',e:'🌴',soon:1},10:{n:'更多冒險',r:'拉聶爾地區',e:'⛰️',soon:1}};
+var READY=[1,2,3,4,5,6,7];
 var NAMES=['林克','薩爾達','林克','薩爾達','Brie','小美','小安','小樂','小宇','小晴','小雨','小風','小花','小葵'];
 function names2(){var a=pick(NAMES),b;do{b=pick(NAMES)}while(b===a);return [a,b]}
 var ITEMS=[{it:'餅乾',un:'片',v:'吃掉'},{it:'貼紙',un:'張',v:'送給同學'},{it:'彈珠',un:'顆',v:'送給弟弟'},{it:'貝殼',un:'個',v:'送給朋友'},
@@ -20,11 +20,13 @@ var THINGS=['筆記本','色鉛筆','冰淇淋','故事書','三明治','水壺'
 var PLACES=[['島上的果樹','顆','蘋果','結了','又結了'],['排球社','顆','排球','有','又買了'],['方塊屋','塊','方塊','用了','又用了'],['卡卡利科村的倉庫','根','木柴','有','又搬來了'],['林克的箭袋裡','枝','箭','有','又撿到了']];
 /* ---------- 共用：算式 ---------- */
 /* eq = {x,op,y,z}，其中一個是 null（□）；x op y = z */
-function val(x,op,y){return op==='+'?x+y:x-y}
+function opCh(op){return op==='+'?'+':(op==='×'||op==='*')?'×':MI}
+function val(x,op,y){return op==='+'?x+y:(op==='×'||op==='*')?x*y:x-y}
 function eqTrue(e,ans){var x=e.x===null?ans:e.x,y=e.y===null?ans:e.y,z=e.z===null?ans:e.z;if(x<0||y<0||z<0)return false;return val(x,e.op,y)===z}
-function eqStr(e){function f(v){return v===null?BOX:String(v)}return f(e.x)+' '+(e.op==='+'?'+':MI)+' '+f(e.y)+' = '+f(e.z)}
+function eqStr(e){function f(v){return v===null?BOX:String(v)}return f(e.x)+' '+opCh(e.op)+' '+f(e.y)+' = '+f(e.z)}
 /* 這個算式實際要怎麼算 □：回傳 {a,op,b}（a op b = □） */
 function eqEff(e){
+  if(e.op==='×'||e.op==='*'){if(e.z===null)return {a:e.x,op:'×',b:e.y};return {a:e.x,op:'×',b:e.y}}
   if(e.z===null)return {a:e.x,op:e.op,b:e.y};
   if(e.op==='+')return {a:e.z,op:'-',b:e.x===null?e.y:e.x};   /* □+y=z、x+□=z → z−… */
   if(e.x===null)return {a:e.z,op:'+',b:e.y};                    /* □−y=z → z+y */
@@ -49,13 +51,14 @@ function eqOpts(canon,g1,g2,ans,alt){var all=allForms(g1,g2,ans),cs=eqStr(canon)
   if(out.length<2&&other.length)out.push(pick(other));
   return shuf(out).map(function(e){return {x:e.x,op:e.op,y:e.y,z:e.z,s:e.s,ok:!!e.ok,canon:!!e.canon,alt:!!e.alt}})}
 /* 計算的小提示（進位、退位） */
-function calcTip(a,op,b){var oa=a%10,ob=b%10,ta=Math.floor(a/10)%10,tb=Math.floor(b/10)%10;
+function calcTip(a,op,b){if(op==='×'||op==='*'){var p=a*b;if(b>=2&&b<=6)return a+' 加 '+b+' 次：'+Array(b).fill(a).join(' + ')+' = '+p+'。';return a+' 的 '+b+' 倍是 '+p+'，也可以想成 '+b+' 個 '+a+'。'}
+  var oa=a%10,ob=b%10,ta=Math.floor(a/10)%10,tb=Math.floor(b/10)%10;
   if(op==='+'){if(oa+ob>=10)return '個位 '+oa+' + '+ob+' = '+(oa+ob)+'，滿十要進 1 到十位喔！';
     if(ta+tb>=10)return '十位 '+ta+' + '+tb+' = '+(ta+tb)+'，滿十要進 1 到百位喔！';return '先算個位 '+oa+' + '+ob+'，再算十位。'}
   if(oa<ob)return '個位 '+oa+' 不夠減 '+ob+'，要向十位借 1 當 10：'+(oa+10)+' '+MI+' '+ob+' = '+(oa+10-ob)+'。';
   if(a>=100&&ta<tb)return '十位 '+ta+' 不夠減 '+tb+'，要向百位借 1。';
   return '先算個位 '+oa+' '+MI+' '+ob+'，再算十位。'}
-function effTxt(f){return f.a+' '+(f.op==='+'?'+':MI)+' '+f.b}
+function effTxt(f){return f.a+' '+opCh(f.op)+' '+f.b}
 /* ---------- 部分—全體（T = a + b）與比較（B = S + d） ---------- */
 function fill(t,v){return t.replace(/\{(\w+)\}/g,function(m,k){return v[k]!==undefined?String(v[k]):m})}
 function core(o){ /* o:{u,id,kind,unk,v,ctx,qs,q,lab,unit,bar,pic,check,rev} */
@@ -325,6 +328,7 @@ function storyTwo(u,kind){
 
 function thinkStory(u){
   if(u===6)return null; /* 兩步驟本身就是分步驟問，不另外出「同一則故事換問題」 */
+  if(u===7)return storyU7();
   if(u===1)return storyU1();
   if(u===3)return storyTwo(3,'len');
   if(u===5)return storyTwo(5,'cup');
@@ -365,6 +369,7 @@ function wrongCalc(a,op,b,ans){
 
 function thinkErr(u){
   if(u===6)return thinkErr6();
+  if(u===7)return thinkErr7();
   var wantCheck=u!==1 && R()<((u===4)?.7:.45);
   var P=null,k=0,id;
   while(!P&&k<30){k++;P=u<=3?GEN[u](u===2||u===3?wantCheck:undefined):GEN[u]();
@@ -421,6 +426,7 @@ function thinkErr(u){
 
 function thinkQpick(u){
   if(u===6)return thinkQpick6();
+  if(u===7)return thinkQpick7();
   var P=null,k=0,right,wrongs;
   while(!P&&k<30){k++;P=GEN[u]();
     if(!P||P.id==='riddle'||P.id==='pv'||P.id==='cupwho'||P.id==='big'||!P.eq||!P.ask||typeof P.ans!=='number'){P=null;continue}
@@ -551,12 +557,255 @@ function thinkQpick6(){var P=u6(undefined,true);if(!P||!P.bingS)return null;
     calc:'先算 '+effTxt(P.parts[0].eff)+' = '+P.mid+'，再算 '+effTxt(P.parts[1].eff)+'。',ans:'題目問的是「'+P.qs+'」，答案是 '+P.ans+(P.unit?' '+P.unit:'')+'。'};
   Q.key='qpick|'+P.key;return Q}
 
+/* ---------- 單元 7：乘法（一）（7-1 幾的幾倍、7-2 2和5的乘法、7-3 4的乘法、7-4 8的乘法、7-5 乘法的應用） ----------
+   只練 2、4、5、8 的乘法（乘到 10）。先用加法看出「幾的幾倍」，再寫 □ × □ = □。3、6、7、9 的乘法表是第九單元，這裡不教。 */
+var TABS=[2,4,5,8];
+function fact(opt){opt=opt||{};var a=opt.a||pick(TABS),b,bag=[2,3,4,5,6,7,8,9,10,10];
+  if(opt.b!=null)b=opt.b;else if(R()<.04&&!opt.minB)b=1;else b=pick(bag);
+  if(opt.minB)b=Math.max(b,opt.minB);if(opt.noSame&&a===b)b=a===10?8:pick([3,6,7,9,10].filter(function(x){return x!==a}));
+  return {a:a,b:b,p:a*b}}
+function addRep(a,n){return Array(n).fill(a).join(' + ')+' = '+BOX}
+function addRepS(a,n){return n<=6?addRep(a,n):a+' + '+a+' + … + '+a+'（一共 '+n+' 個 '+a+'） = '+BOX}
+function mulS(a,b){return a+' × '+b+' = '+BOX}
+function mulOpts(a,b,wantAlt){var ans=a*b,right={x:a,op:'×',y:b,z:null,s:mulS(a,b),ok:true,canon:true},alt={x:b,op:'×',y:a,z:null,s:mulS(b,a),ok:true,alt:true};
+  var wb=b<10?b+1:b-1,wa=a===2?4:a===4?2:a===5?8:5;
+  var wrongs=[{x:a,op:'+',y:b,z:null,s:a+' + '+b+' = '+BOX,ok:false},{x:a,op:'×',y:wb,z:null,s:mulS(a,wb),ok:false},{x:a,op:'×',y:a,z:null,s:mulS(a,a),ok:false},{x:b,op:'×',y:b,z:null,s:mulS(b,b),ok:false},{x:wa,op:'×',y:b,z:null,s:mulS(wa,b),ok:false}];
+  wrongs=wrongs.filter(function(e){var v=e.op==='×'?e.x*e.y:e.x+e.y;return v!==ans&&e.s!==right.s&&e.s!==alt.s});
+  var out=[right];if(a!==b&&(wantAlt||(wantAlt!==false&&R()<.65)))out.push(alt);
+  wrongs=shuf(wrongs);var seen={};out.forEach(function(e){seen[e.s]=1});
+  wrongs.forEach(function(e){if(out.length>=4||seen[e.s])return;seen[e.s]=1;out.push(e)});
+  return shuf(out)}
+function addVal(s){if(/一共/.test(s)){var m=s.match(/一共 (\d+) 個 (\d+)/);return m?(+m[2])*(+m[1]):-1}
+  if(!/…/.test(s)&&s.split('+').length===2){var n=(s.match(/\d+/g)||[]).map(Number);return n[0]+n[1]}
+  if(/…/.test(s)){var m2=s.match(/^(\d+) .*一共 (\d+)/);return m2?(+m2[1])*(+m2[2]):-1}
+  return s.split('=')[0].split('+').map(function(x){return +x.trim()}).filter(function(x){return x===x}).reduce(function(p,c){return p+c},0)}
+function addOpts(a,b){ /* b 個 a。陷阱：把組數加組數次（4 隻手加成 4+4+4+4，不是手指 5+5+5+5） */
+  var right=addRepS(a,b),ans=a*b,L=[{t:right,s:right,ok:true,canon:true,calc:right,r:ans}];
+  var traps=[addRepS(b,b),a+' + '+b+' = '+BOX];
+  if(b>2)traps.push(addRepS(a,b-1));else traps.push(addRepS(a,b+1));
+  if(a!==b)traps.push(addRepS(b,a));
+  var seen={};seen[right]=1;
+  traps.forEach(function(s){if(L.length>=4||seen[s])return;var wr=addVal(s);if(wr===ans)return;seen[s]=1;L.push({t:s,s:s,ok:false,calc:s,r:wr})});
+  return shuf(L)}
+
+/* 情境庫：Zelda 風、原創用詞。a=一組有幾個（被乘數），b=有幾組（乘數） */
+var U7IT=[
+  {g:'克洛格',one:'一隻克洛格舉起 1 隻手',per:'根手指',em:'🖐️',unit:'根',what:'手指',grp:'隻手',box:'手'},
+  {g:'小車',one:'一輛小車',per:'個輪子',em:'🛞',unit:'個',what:'輪子',grp:'輛小車',box:'車'},
+  {g:'盾牌',one:'一面格魯德盾牌',per:'顆寶珠',em:'💎',unit:'顆',what:'寶珠',grp:'面盾牌',box:'盾'},
+  {g:'箭筒',one:'一個箭筒',per:'枝箭',em:'🏹',unit:'枝',what:'箭',grp:'個箭筒',box:'筒'},
+  {g:'壺',one:'一個壺',per:'顆蘋果',em:'🍎',unit:'顆',what:'蘋果',grp:'個壺',box:'壺'},
+  {g:'花圃',one:'一畦沙丘花圃',per:'朵花',em:'🌼',unit:'朵',what:'花',grp:'畦花圃',box:'畦'},
+  {g:'石桌',one:'一張石桌',per:'張椅子',em:'🪑',unit:'張',what:'椅子',grp:'張石桌',box:'桌'},
+  {g:'小車座位',one:'一輛競技場小車',per:'個人',em:'🦊',unit:'人',what:'人',grp:'輛小車',box:'車'},
+  {g:'木箱',one:'一個木箱',per:'罐武器油',em:'🧴',unit:'罐',what:'武器油',grp:'個木箱',box:'箱'},
+  {g:'駱駝',one:'一隻駱駝',per:'個水袋',em:'💧',unit:'個',what:'水袋',grp:'隻駱駝',box:'駱駝'},
+  {g:'攤位',one:'一個市集攤位',per:'顆盧比',em:'💚',unit:'顆',what:'盧比',grp:'個攤位',box:'攤'},
+  {g:'旗子',one:'一排旗子',per:'面旗',em:'🚩',unit:'面',what:'旗子',grp:'排旗子',box:'排'},
+  {g:'盤子',one:'一盤烤蘑菇',per:'朵蘑菇',em:'🍄',unit:'朵',what:'蘑菇',grp:'盤',box:'盤'},
+  {g:'襪子',one:'一雙靴子',per:'隻靴子',em:'🥾',unit:'隻',what:'靴子',grp:'雙靴子',box:'雙'},
+  {g:'燈籠',one:'一盞燈籠',per:'根蠟燭',em:'🕯️',unit:'根',what:'蠟燭',grp:'盞燈籠',box:'盞'}
+];
+function u7item(){return pick(U7IT)}
+function u7who(){return pick(['林克','薩爾達','Brie','格魯德族的姊姊','商隊的導遊'])}
+
+function u7pic(it,a,b,cap){return {pic:'groups',em:it.em,v:{g:b,n:a,em:it.em},cap:cap||('1 '+it.box+'有 '+a+' '+it.unit+'，共 '+b+' '+it.box)}}
+
+function u7pack(o){
+  var P={u:7,id:o.id,sub:o.sub,kind:o.kind||'mul',unk:'p',ctx:o.ctx,qs:o.qs,ansQ:o.qs,unit:o.unit||'',ans:o.ans,nums:o.nums,steps:o.steps,v:o.v,pic:o.pic||null,em:o.em,cap:o.cap||'',
+    ask:o.ask,eq:o.eq,calc:o.calc,bei:o.bei,canon:o.canon||'',eff:o.eff,why:o.why||{},key:o.key,two:o.two,parts:o.parts,mid:o.mid,bm:o.bm,bar:false};
+  if(o.ansPre)P.ansPre=o.ansPre;
+  P.key=P.key||(o.id+'|'+o.sub+'|'+(o.nums||[]).join(','));
+  return P}
+
+/* 7-1 選對的連加（含「加錯單位」的陷阱：4 隻手要加的是手指 5+5+5+5，不是 4+4+4+4） */
+function u7addpick(){var it,a,b,trap,k=0;
+  /* 固定幾個特別清楚的「單位陷阱」情境，再混一般組 */
+  if(R()<.55){var T=pick([
+    {it:U7IT[0],a:5,b:pick([3,4,5]),ctx:function(a,b){return '競技場旁邊，'+b+' 隻克洛格舉起手來，每隻手有 '+a+' 根手指。'},qs:'一共有幾根手指？',ask:['一共有幾根手指','有幾隻手','每隻手有幾根手指'],trap:'b',unit:'根'},
+    {it:U7IT[1],a:2,b:pick([4,5,6,8]),ctx:function(a,b){return '格魯德小鎮門口停了 '+b+' 輛小車，每輛小車有 '+a+' 個輪子。'},qs:'一共有幾個輪子？',ask:['一共有幾個輪子','有幾輛小車','每輛小車有幾個輪子'],trap:'b',unit:'個'},
+    {it:U7IT[2],a:5,b:pick([3,4,6]),ctx:function(a,b){return '牆上掛了 '+b+' 面格魯德盾牌，每面盾牌鑲了 '+a+' 顆寶珠。'},qs:'一共有幾顆寶珠？',ask:['一共有幾顆寶珠','有幾面盾牌','每面盾牌有幾顆寶珠'],trap:'b',unit:'顆'},
+    {it:U7IT[13],a:2,b:pick([5,6,8,9]),ctx:function(a,b){return '洗衣繩上掛了 '+b+' 雙靴子，一雙有 '+a+' 隻。'},qs:'一共有幾隻靴子？',ask:['一共有幾隻靴子','有幾雙靴子','一雙有幾隻'],trap:'b',unit:'隻'}
+  ]);it=T.it;a=T.a;b=T.b;trap=b;
+    var ctx=T.ctx(a,b),qs=T.qs,unit=T.unit;
+    var eq=addOpts(a,b,trap);
+    var ask={opts:shuf(T.ask.map(function(t,i){return {t:t,ok:i===0}}))};
+    var cap='1 '+(it.box)+'有 '+a+' '+unit+'，共 '+b+' '+it.box;
+    return u7pack({id:'addpick',sub:'7-1',kind:'add',ctx:ctx,qs:qs,unit:unit,ans:a*b,nums:[a,b],steps:['ask','eq','calc','ans'],
+      v:{g:b,n:a},pic:'groups',em:it.em,cap:cap,ask:ask,eq:{opts:eq},calc:{s:addRepS(a,b),r:a*b},canon:addRepS(a,b),eff:{a:a,op:'×',b:b},
+      why:{ask:'題目最後一句問「'+qs+'」。要數的是'+it.what+'，不是'+it.grp+'的數量喔！',eq:'每'+it.one.replace(/^一/,'')+'有 '+a+' '+unit+it.what+'，有 '+b+' '+it.grp+'，要加 '+b+' 個 '+a+'：'+addRepS(a,b)+'。不要加成 '+addRepS(b,b)+'（那是在數'+it.grp+'，不是在數'+it.what+'）。',calc:calcTip(a,'×',b),ans:'一共有 '+(a*b)+' '+unit+'。'},
+      key:'addpick|'+it.g+'|'+a+'|'+b})}
+  it=u7item();var F=fact({minB:2,noSame:true});a=F.a;b=F.b;if(b>10)b=10;
+  var ctx=u7who()+'看到 '+b+' '+it.grp+'，'+it.one+'有 '+a+' '+it.per+'。',qs='一共有幾'+it.unit+it.what+'？';
+  return u7pack({id:'addpick',sub:'7-1',kind:'add',ctx:ctx,qs:qs,unit:it.unit,ans:a*b,nums:[a,b],steps:['ask','eq','calc','ans'],
+    v:{g:b,n:a},pic:'groups',em:it.em,cap:'1 '+it.box+'有 '+a+' '+it.unit+'，共 '+b+' '+it.box,
+    ask:{opts:shuf([{t:'一共有幾'+it.unit+it.what,ok:true},{t:'有幾'+it.grp,ok:false},{t:it.one+'有幾'+it.unit,ok:false}])},
+    eq:{opts:addOpts(a,b,b)},calc:{s:addRepS(a,b),r:a*b},canon:addRepS(a,b),eff:{a:a,op:'×',b:b},
+    why:{ask:'題目問的是一共有幾'+it.unit+it.what+'。',eq:'有 '+b+' 組，一組有 '+a+' '+it.unit+'，要加 '+b+' 個 '+a+'：'+addRepS(a,b)+'。',calc:calcTip(a,'×',b)},
+    key:'addpick|'+it.g+'|'+a+'|'+b})}
+
+/* 7-1 對對看：「2 的 4 倍」對應 2+2+2+2 */
+function u7beimatch(){var F=fact({minB:2});var a=F.a,b=F.b,who=u7who();
+  var ctx=who+'在石板上寫了：「'+a+' 的 '+b+' 倍」。',qs=a+' 的 '+b+' 倍是多少？';
+  var eq=addOpts(a,b,b);
+  /* 再加一個「b 的 a 倍」當干擾（如果 a≠b） */
+  return u7pack({id:'beimatch',sub:'7-1',kind:'bei',ctx:ctx,qs:qs,unit:'',ans:a*b,nums:[a,b],steps:['eq','calc','ans'],
+    eq:{opts:eq},calc:{s:addRepS(a,b),r:a*b},canon:addRepS(a,b),eff:{a:a,op:'×',b:b},ansPre:'答：'+a+' 的 '+b+' 倍是',
+    why:{eq:'「'+a+' 的 '+b+' 倍」就是把 '+a+' 加 '+b+' 次：'+addRepS(a,b)+'。不是 '+b+' 的 '+a+' 倍喔！',calc:calcTip(a,'×',b),ans:a+' 的 '+b+' 倍是 '+(a*b)+'。'},
+    key:'beimatch|'+a+'|'+b})}
+
+/* 7-1 引導：先寫加法，再選「有 □ 個，是 □ 的 □ 倍」，再寫總數 */
+function u7beiguide(){var it=u7item(),F=fact({minB:2,noSame:R()<.7}),a=F.a,b=F.b;
+  var ctx=u7who()+'數了數，這裡有 '+b+' '+it.grp+'，'+it.one+'有 '+a+' '+it.per+'。',qs='一共有幾'+it.unit+it.what+'？';
+  var right='有 '+(a*b)+' '+it.unit+'，是 '+a+' 的 '+b+' 倍';
+  var bei={opts:shuf([
+    {t:right,ok:true},
+    {t:'有 '+(a*b)+' '+it.unit+'，是 '+b+' 的 '+a+' 倍',ok:false},
+    {t:'有 '+(a*b)+' '+it.unit+'，是 '+a+' 的 '+(a*b)+' 倍',ok:false},
+    {t:'有 '+b+' '+it.unit+'，是 '+a+' 的 '+b+' 倍',ok:false}
+  ].filter(function(o,i,arr){return arr.findIndex(function(x){return x.t===o.t})===i}))};
+  if(bei.opts.filter(function(o){return o.ok}).length!==1)return null;
+  return u7pack({id:'beiguide',sub:'7-1',kind:'bei',ctx:ctx,qs:qs,unit:it.unit,ans:a*b,nums:[a,b],steps:['ask','eq','calc','bei','ans'],
+    v:{g:b,n:a},pic:'groups',em:it.em,cap:'1 '+it.box+'有 '+a+' '+it.unit+'，共 '+b+' '+it.box,
+    ask:{opts:shuf([{t:'一共有幾'+it.unit+it.what,ok:true},{t:'有幾'+it.grp,ok:false},{t:it.one+'有幾'+it.unit,ok:false}])},
+    eq:{opts:addOpts(a,b,b)},calc:{s:addRepS(a,b),r:a*b},canon:addRepS(a,b),eff:{a:a,op:'×',b:b},bei:bei,
+    why:{ask:'題目問的是一共有幾個。',eq:'有 '+b+' 組，一組 '+a+' 個，把 '+a+' 加 '+b+' 次。',calc:calcTip(a,'×',b),
+      bei:'一組有 '+a+' '+it.unit+'，有 '+b+' 組，所以一共有 '+(a*b)+' '+it.unit+'，是 '+a+' 的 '+b+' 倍。不是「'+b+' 的 '+a+' 倍」喔！'},
+    key:'beiguide|'+it.g+'|'+a+'|'+b})}
+
+function u7subOf(a){return a===2||a===5?'7-2':a===4?'7-3':a===8?'7-4':'7-5'}
+
+/* 7-2～7-4 看圖寫 □ × □ = □（被乘數＝一組幾個，乘數＝有幾組） */
+function u7mulpic(app){var it=u7item(),F=fact({minB:2}),a=F.a,b=F.b,who=u7who();
+  var ctx=app?(who+'來到格魯德小鎮。休息區裡有 '+b+' '+it.grp+'，'+it.one+'有 '+a+' '+it.per+'。'):(who+'看到 '+b+' '+it.grp+'，'+it.one+'有 '+a+' '+it.per+'。');
+  var qs='一共有幾'+it.unit+it.what+'？';
+  var eq=mulOpts(a,b),bm=R()<.4;
+  var whyEq='一組有 '+a+' '+it.unit+'，有 '+b+' 組，算式是 '+mulS(a,b)+'。'+(a!==b?a+' × '+b+' 和 '+b+' × '+a+' 的答案一樣。':'')+(bm?('（'+a+' 是被乘數，'+b+' 是乘數。）'):'');
+  return u7pack({id:app?'app':'mulpic',sub:app?'7-5':u7subOf(a),kind:'mul',ctx:ctx,qs:qs,unit:it.unit,ans:a*b,nums:[a,b],steps:['ask','eq','calc','ans'],
+    v:{g:b,n:a},pic:'groups',em:it.em,cap:'1 '+it.box+'有 '+a+' '+it.unit+'，共 '+b+' '+it.box,bm:bm,
+    ask:{opts:shuf([{t:'一共有幾'+it.unit+it.what,ok:true},{t:'有幾'+it.grp,ok:false},{t:it.one+'有幾'+it.unit,ok:false}])},
+    eq:{opts:eq},calc:{s:mulS(a,b),r:a*b},canon:mulS(a,b),eff:{a:a,op:'×',b:b},
+    why:{ask:'題目問的是一共有幾個。',eq:whyEq,calc:calcTip(a,'×',b)},
+    key:(app?'app':'mulpic')+'|'+it.g+'|'+a+'|'+b})}
+
+/* 7-3 比較：4×9 比 4×8 多 □ 個 4，是多 □ */
+function u7cmpmul(){var a=pick(TABS),hi=pick([5,6,7,8,9,10]),lo=hi-pick([1,1,1,2]);if(lo<2)lo=hi-1;
+  var d=hi-lo,more=d*a;
+  var ctx='林克在石板上算乘法：'+a+' × '+hi+' 和 '+a+' × '+lo+'。',qs=a+' × '+hi+' 比 '+a+' × '+lo+' 多多少？';
+  var s1={sq:a+' × '+hi+' 比 '+a+' × '+lo+' 多幾個 '+a+'？',ans:d,unit:'個',ansQ:a+' × '+hi+' 比 '+a+' × '+lo+' 多幾個 '+a+'？',qs:a+' × '+hi+' 比 '+a+' × '+lo+' 多幾個 '+a+'？'};
+  var s2={sq:'是多多少？',ans:more,unit:'',ansQ:'是多多少？',qs:'是多多少？'};
+  return u7pack({id:'cmpmul',sub:u7subOf(a),kind:'cmpmul',ctx:ctx,qs:qs,unit:'',ans:more,nums:[a,hi,lo],steps:['ask','ans','ans2'],
+    two:1,parts:[s1,s2],mid:d,ask:{opts:shuf([{t:a+' × '+hi+' 比 '+a+' × '+lo+' 多多少',ok:true},{t:a+' × '+hi+' 是多少',ok:false},{t:a+' × '+lo+' 是多少',ok:false}])},
+    eff:{a:d,op:'×',b:a},canon:d+' × '+a+' = '+BOX,
+    why:{ask:'題目問的是兩個算式相差多少，不是只要算其中一個。','ans':'乘數差 '+d+'，就是多 '+d+' 個 '+a+'。','ans2':'多 '+d+' 個 '+a+'，是多 '+(d*a)+'。'},
+    key:'cmpmul|'+a+'|'+hi+'|'+lo})}
+
+/* 7-4 交換律：2×8 和 8×2 答案一樣 */
+function u7comm(){var F=fact({minB:2,noSame:true}),a=F.a,b=F.b;
+  var ctx='林克先算了 '+a+' × '+b+' = '+(a*b)+'。',qs=b+' × '+a+' 是多少？';
+  var eq=mulOpts(b,a,true);
+  /* 確保  b×a 是 canon，a×b 是 alt */
+  eq.forEach(function(e){e.canon=(e.x===b&&e.y===a&&e.op==='×');e.alt=(e.x===a&&e.y===b&&e.op==='×');if(e.canon||e.alt)e.ok=true});
+  if(!eq.some(function(e){return e.canon}))eq.push({x:b,op:'×',y:a,z:null,s:mulS(b,a),ok:true,canon:true});
+  return u7pack({id:'comm',sub:'7-4',kind:'mul',ctx:ctx,qs:qs,unit:'',ans:a*b,nums:[a,b],steps:['eq','calc','ans'],
+    eq:{opts:shuf(eq)},calc:{s:mulS(b,a),r:a*b},canon:mulS(b,a),eff:{a:b,op:'×',b:a},ansPre:'答：'+b+' × '+a+' =',
+    why:{eq:a+' × '+b+' 和 '+b+' × '+a+' 只是交換位置，答案都是 '+(a*b)+'。',calc:calcTip(b,'×',a),ans:b+' × '+a+' = '+(a*b)+'，和 '+a+' × '+b+' 一樣。'},
+    key:'comm|'+a+'|'+b})}
+
+/* 7-4／7-5 再多一組：先算已經有的，再加上一組 */
+function u7plus1(){var it=u7item(),F=fact({minB:2}),a=F.a,b=F.b;if(b>=10)b=9;
+  var mid=a*b,fin=a*(b+1),who=u7who();
+  var ctx=who+'數了數，倉庫裡有 '+b+' '+it.grp+'，'+it.one+'有 '+a+' '+it.per+'。後來又多了 1 '+it.grp+'。',qs='現在一共有幾'+it.unit+it.what+'？';
+  var s1eq=mulOpts(a,b,false),s2opts;
+  var r2a={x:mid,op:'+',y:a,z:null,s:mid+' + '+a+' = '+BOX,ok:true,canon:true};
+  var r2b={x:a,op:'×',y:b+1,z:null,s:mulS(a,b+1),ok:true,alt:true};
+  var w2=[{x:mid,op:'+',y:1,z:null,s:mid+' + 1 = '+BOX,ok:false},{x:mid,op:'×',y:a,z:null,s:mid+' × '+a+' = '+BOX,ok:false},{x:b,op:'+',y:1,z:null,s:b+' + 1 = '+BOX,ok:false},{x:mid,op:'+',y:b,z:null,s:mid+' + '+b+' = '+BOX,ok:false}].filter(function(e){var v=val(e.x,e.op,e.y);return v!==fin&&v>=0});
+  s2opts=shuf([r2a,r2b].concat(shuf(w2).slice(0,2)));
+  var s1={sq:'本來的 '+b+' '+it.box+'，一共有幾'+it.unit+'？',ans:mid,eq:{opts:s1eq},canon:mulS(a,b),eff:{a:a,op:'×',b:b},kind:'mul',unk:'p',v:{g:b,n:a},unit:it.unit,why:{eq:'一組 '+a+' 個，有 '+b+' 組，用 '+mulS(a,b)+'。',calc:calcTip(a,'×',b)}};
+  var s2={sq:'又多了 1 '+it.grp+'以後，現在一共有幾'+it.unit+'？',ans:fin,eq:{opts:s2opts},canon:mid+' + '+a+' = '+BOX,eff:{a:mid,op:'+',b:a},kind:'pw',unk:'T',v:{T:fin,a:mid,b:a},unit:it.unit,why:{eq:'第一步算出來的 '+mid+' 還要再加上 1 組的 '+a+' 個，也可以想成現在有 '+(b+1)+' 組：'+mulS(a,b+1)+'。',calc:calcTip(mid,'+',a)}};
+  var P=u7pack({id:'plus1',sub:u7subOf(a),kind:'plus1',ctx:ctx,qs:qs,unit:it.unit,ans:fin,nums:[a,b,1],steps:['ask','eq','calc','eq2','calc2','ans2'],
+    v:{g:b,n:a},pic:'groups',em:it.em,cap:'本來有 '+b+' '+it.box+'，1 '+it.box+'有 '+a+' '+it.unit,
+    two:1,parts:[s1,s2],mid:mid,
+    ask:{opts:shuf([{t:'現在一共有幾'+it.unit+it.what,ok:true},{t:'本來的 '+b+' '+it.box+'一共有幾個',ok:false},{t:'後來又多了幾'+it.grp,ok:false}])},
+    eff:s2.eff,canon:s2.canon,
+    why:{ask:'題目問的是後來又多了 1 '+it.grp+'以後，「現在」一共有幾個。本來有幾個只是第一步。'},
+    key:'plus1|'+it.g+'|'+a+'|'+b});
+  return P}
+
+function u7(){var t=pick(['addpick','addpick','beimatch','beiguide','beiguide','mulpic','mulpic','mulpic','app','app','cmpmul','comm','plus1','plus1']);
+  var p=null,k=0,fn={addpick:u7addpick,beimatch:u7beimatch,beiguide:u7beiguide,mulpic:function(){return u7mulpic(false)},app:function(){return u7mulpic(true)},cmpmul:u7cmpmul,comm:u7comm,plus1:u7plus1}[t];
+  while(!p&&k<12){try{p=fn()}catch(e){p=null}k++}
+  return p}
+
+function storyU7(){var it=u7item(),F=fact({minB:2,noSame:true}),a=F.a,b=F.b,tot=a*b;
+  var ctx=u7who()+'看到 '+b+' '+it.grp+'，'+it.one+'有 '+a+' '+it.per+'。';
+  var P1={qs:'一共有幾'+it.unit+it.what+'？',ansQ:'一共有幾'+it.unit+it.what+'？',ans:tot,unit:it.unit,nums:[a,b],
+    ask:{opts:shuf([{t:'一共有幾'+it.unit+it.what,ok:true},{t:'是 '+a+' 的幾倍',ok:false},{t:'有幾'+it.grp,ok:false}])},
+    eq:{opts:mulOpts(a,b,false)},canon:mulS(a,b),eff:{a:a,op:'×',b:b},why:{eq:'一組 '+a+' 個，有 '+b+' 組，用乘法 '+mulS(a,b)+'。',calc:calcTip(a,'×',b)}};
+  var P2={qs:'一共有 '+tot+' '+it.unit+'，是 '+a+' 的幾倍？',ansQ:'是 '+a+' 的幾倍？',ans:b,unit:'倍',nums:[a,b,tot],ansPre:'答：是 '+a+' 的',
+    ask:{opts:shuf([{t:'是 '+a+' 的幾倍',ok:true},{t:'一共有幾'+it.unit+it.what,ok:false},{t:it.one+'有幾'+it.unit,ok:false}])},
+    calc:{s:a+' 的 □ 倍是 '+tot,r:b},canon:mulS(a,b).replace(' = '+BOX,' 的倍數'),eff:{a:a,op:'×',b:b},
+    why:{eq:'「是 '+a+' 的幾倍」問的是有幾組。',calc:tot+' 是 '+a+' 的 '+b+' 倍。'}};
+  /* 有時先問幾倍、再問一共 */
+  var parts,firstBei=R()<.45;
+  if(firstBei){var t=P1;P1=P2;P2=t;P1.qs='是 '+a+' 的幾倍？';P1.ansQ=P1.qs;P1.ans=b;P1.unit='倍';P1.ansPre='答：是 '+a+' 的';
+    P1.ask={opts:shuf([{t:'是 '+a+' 的幾倍',ok:true},{t:'一共有幾'+it.unit+it.what,ok:false},{t:'有幾'+it.grp,ok:false}])};
+    P2.qs='一共有幾'+it.unit+it.what+'？';P2.ansQ=P2.qs;P2.ans=tot;P2.unit=it.unit;P2.ansPre=undefined;
+    P2.eq={opts:mulOpts(a,b,false)};P2.canon=mulS(a,b);P2.eff={a:a,op:'×',b:b};P2.calc=null}
+  else {P1.calc=null}
+  var P=packStory(7,'sbei',ctx,[partOf(P1),partOf(P2)],{pic:'groups'});
+  P.v={g:b,n:a};P.em=it.em;P.cap='1 '+it.box+'有 '+a+' '+it.unit+'，共 '+b+' '+it.box;P.pic='groups';P.unit=it.unit;
+  P.why={ask:'第一問和第二問問的不一樣：一個問一共幾個，一個問是幾的幾倍。'};
+  return P}
+
+function thinkErr7(){
+  /* 最常見：連加加錯單位；其次把「幾的幾倍」說反；再多一組只算了第一步；乘法算錯；其實都對 */
+  var ek=pick(['wrongadd','wrongadd','wrongadd','beiflip','mid','mid','calc','none']),Q,P,un,ansU,lines,opts,why,linkAns,wa;
+  var O={wrongadd:{t:'把要加的數加錯了（加錯單位）',ok:false,k:'wrongadd'},beiflip:{t:'「幾的幾倍」說反了',ok:false,k:'beiflip'},mid:{t:'只算了第一步，還沒算完',ok:false,k:'mid'},
+    calc:{t:'算式對，可是算錯了',ok:false,k:'calc'},ok:{t:'其實都沒有錯',ok:false,k:'ok'}};
+  function mk(right){return ['wrongadd','beiflip','mid','calc','ok'].filter(function(k){return O[k]}).map(function(k){return {t:O[k].t,ok:k===right,k:k}})}
+  if(ek==='wrongadd'||ek==='beiflip'||ek==='calc'||ek==='none'){
+    var it=u7item(),F=fact({minB:3,noSame:true}),a=F.a,b=F.b,tot=a*b;
+    var ctx=u7who()+'看到 '+b+' '+it.grp+'，'+it.one+'有 '+a+' '+it.per+'。',qs='一共有幾'+it.unit+it.what+'？';un=it.unit;ansU=un?' '+un:'';
+    if(ek==='wrongadd'){var wr=b*b;if(wr===tot)wr=a*a;linkAns=wr;
+      lines=[addRepS(b,b).replace(BOX,String(wr)),'答：'+wr+ansU];opts=mk('wrongadd');
+      why='要加的是「一組有幾個」。一組有 '+a+' '+un+'，有 '+b+' 組，應該是 '+addRepS(a,b)+' = '+tot+'。林克加成 '+addRepS(b,b)+' 了。'}
+    else if(ek==='beiflip'){linkAns=tot;
+      lines=[addRepS(a,b)+' = '+tot,'有 '+tot+' '+un+'，是 '+b+' 的 '+a+' 倍','答：'+tot+ansU];opts=mk('beiflip');
+      why='總數 '+tot+' 算對了，可是「幾的幾倍」說反了。一組有 '+a+' 個，有 '+b+' 組，是 '+a+' 的 '+b+' 倍，不是 '+b+' 的 '+a+' 倍。'}
+    else if(ek==='calc'){wa=wrongCalc(a,'+',a,tot); /* reuse + wrongness then clamp */ wa=tot+(R()<.5?a:-a);if(wa===tot||wa<1)wa=tot+a;
+      linkAns=wa;lines=[mulS(a,b).replace(BOX,String(wa)),'答：'+wa+ansU];opts=mk('calc');
+      why='算式 '+mulS(a,b)+' 是對的，可是林克算成 '+wa+' 了。再算一次，是 '+tot+'。'}
+    else{linkAns=tot;lines=[mulS(a,b).replace(BOX,String(tot)),'有 '+tot+' '+un+'，是 '+a+' 的 '+b+' 倍','答：'+tot+ansU];opts=mk('ok');
+      why='林克都算對了，答案就是 '+tot+ansU+'，也是 '+a+' 的 '+b+' 倍。'}
+    Q={u:7,id:'e7'+ek,think:'err',ctx:ctx,qs:qs,ansQ:qs,unit:un,ans:tot,nums:[a,b],eff:{a:a,op:'×',b:b},canon:mulS(a,b),kind:'mul',v:{g:b,n:a},pic:'groups',em:it.em,
+      err:{kind:ek,lines:lines,opts:shuf(opts),linkAns:linkAns},steps:['spot','ans'],linkAns:linkAns,_linkKind:ek};
+    Q.why={spot:why,ans:'題目問的是「'+qs+'」，答案是 '+tot+ansU+'。'};Q.key='err|'+ek+'|'+a+'|'+b;return Q}
+  /* mid：再多一組，只寫了本來的總數 */
+  P=u7plus1();if(!P)return null;un=P.unit;ansU=un?' '+un:'';
+  linkAns=P.mid;lines=[mulS(P.nums[0],P.nums[1]).replace(BOX,String(P.mid)),'答：'+P.mid+ansU];opts=mk('mid');
+  why='林克只算了本來的 '+P.nums[1]+' 組，得到 '+P.mid+'。題目問的是又多了 1 組以後「現在」一共有幾個，還要再加 1 組：'+P.mid+' + '+P.nums[0]+' = '+P.ans+'。';
+  Q={u:7,id:'e7mid',think:'err',two:1,ctx:P.ctx,qs:P.qs,ansQ:P.qs,unit:un,ans:P.ans,mid:P.mid,nums:P.nums,eff:P.parts[1].eff,canon:'',kind:'plus1',
+    v:P.v,pic:P.pic,em:P.em,cap:P.cap,err:{kind:'mid',lines:lines,opts:shuf(opts),linkAns:linkAns},steps:['spot','ans'],linkAns:linkAns,_linkKind:'mid'};
+  Q.why={spot:why,ans:'題目問的是「'+P.qs+'」，兩步都算完，答案是 '+P.ans+ansU+'。'};Q.key='err|mid|'+P.key;return Q}
+
+function thinkQpick7(){var P=u7mulpic(R()<.5);if(!P||!P.ask||!P.canon)return null;
+  var right=(P.ask.opts.filter(function(o){return o.ok})[0]||{}).t,wrongs=P.ask.opts.filter(function(o){return !o.ok}).map(function(o){return o.t});
+  if(!right||wrongs.length<2)return null;
+  var Q={u:7,id:'q'+P.id,think:'qpick',hideQs:true,showEq:true,ctx:P.ctx,qs:P.qs,ansQ:P.qs,unit:P.unit,ans:P.ans,nums:P.nums,canon:P.canon,eff:P.eff,
+    v:P.v,pic:P.pic,em:P.em,cap:P.cap,calc:{s:P.canon,r:P.ans},steps:['qpick','calc','ans'],
+    qpick:{opts:shuf([{t:right,ok:true}].concat(wrongs.slice(0,2).map(function(s){return {t:s,ok:false}})))}};
+  Q.why={qpick:'石板上的算式是「'+P.canon+'」，意思是一組有 '+P.eff.a+' 個，有 '+P.eff.b+' 組，要問一共有幾個。正確的問句是「'+right+'？」。',
+    calc:calcTip(P.eff.a,'×',P.eff.b),ans:'題目問的是「'+P.qs+'」，答案是 '+P.ans+(P.unit?' '+P.unit:'')+'。'};
+  Q.key='qpick|'+P.key;return Q}
+
+
 /* ---------- 對外 ---------- */
-var GEN={1:u1,2:function(){return u2(R()<.25)},3:function(){return u3(R()<.25)},4:u4,5:u5,6:function(){return u6()}};
+var GEN={1:u1,2:function(){return u2(R()<.25)},3:function(){return u3(R()<.25)},4:u4,5:u5,6:function(){return u6()},7:function(){return u7()}};
 function sp(s){return typeof s==='string'?s.replace(/([A-Za-z])([\u4e00-\u9fff])/g,'$1 $2').replace(/([\u4e00-\u9fff])([A-Za-z])/g,'$1 $2'):s}
 function tidyOne(p){['ctx','qs','ansQ','sq'].forEach(function(k){if(p[k])p[k]=sp(p[k])});if(p.ask)p.ask.opts.forEach(function(o){o.t=sp(o.t)});if(p.choice)p.choice.opts.forEach(function(o){o.t=sp(o.t)});if(p.ans&&p.ans.opts)p.ans.opts.forEach(function(o){o.t=sp(o.t)});
   p.ansQ=p.ansQ||p.qs;if(p.ansV)p.ansV=sp(p.ansV);if(p.why)for(var k in p.why)p.why[k]=sp(p.why[k]);if(p.lab)for(var j in p.lab)p.lab[j]=sp(p.lab[j]);
-  if(p.extra)p.extra.opts.forEach(function(o){o.t=sp(o.t)});if(p.err){p.err.lines=p.err.lines.map(sp);p.err.opts.forEach(function(o){o.t=sp(o.t)})}if(p.qpick)p.qpick.opts.forEach(function(o){o.t=sp(o.t)});if(p.bing)p.bing.opts.forEach(function(o){o.t=sp(o.t)});return p}
+  if(p.extra)p.extra.opts.forEach(function(o){o.t=sp(o.t)});if(p.err){p.err.lines=p.err.lines.map(sp);p.err.opts.forEach(function(o){o.t=sp(o.t)})}if(p.qpick)p.qpick.opts.forEach(function(o){o.t=sp(o.t)});if(p.bing)p.bing.opts.forEach(function(o){o.t=sp(o.t)});if(p.bei)p.bei.opts.forEach(function(o){o.t=sp(o.t)});return p}
 function tidy(p){tidyOne(p);if(p.parts)p.parts.forEach(tidyOne);return p}
 function make(u){var p=null,k=0;while(!p&&k<20){p=GEN[u]();k++}return tidy(p)}
 function round(units,n,avoid){units=(units||READY).filter(function(u){return GEN[u]});if(!units.length)units=READY;var out=[],seen={},bag=[],k=0;avoid=avoid||{};
@@ -578,12 +827,12 @@ function ansKind(P,v,checked){v=+v;if(typeof P.ans!=='number')return 'no';if(v==
   if(P.linkAns!=null&&v===P.linkAns&&P.err&&P.err.kind==='checkans')return 'check';
   if(P.linkAns!=null&&v===P.linkAns&&P.err&&P.err.kind==='given')return 'given';
   if((P.nums||[]).indexOf(v)>=0)return 'given';
-  if(P.eff){var w=P.eff.op==='+'?P.eff.a-P.eff.b:P.eff.a+P.eff.b;if(v===w)return 'op'}
+  if(P.eff){if(P.eff.op==='×'||P.eff.op==='*'){if(v===P.eff.a+P.eff.b)return 'op'}else{var w=P.eff.op==='+'?P.eff.a-P.eff.b:P.eff.a+P.eff.b;if(v===w)return 'op'}}
   return 'no'}
 function ansHint(P,kind){var q='「'+(P.ansQ||P.qs)+'」';
   if(kind==='check')return '這是驗算的結果喔！驗算只是用來檢查的。題目問的是'+q+'，答案是你一開始算出來的那個數。';
   if(kind==='given')return '這個數是題目裡本來就有的喔！題目問的是'+q+'？';
-  if(kind==='op')return '想一想：要用加法還是減法？題目問的是'+q+'。';
+  if(kind==='op')return (P.eff&&(P.eff.op==='×'||P.eff.op==='*'))?'想一想：幾個一樣多的組，要用乘法。題目問的是'+q+'。':'想一想：要用加法還是減法？題目問的是'+q+'。';
   if(kind==='mid'&&P.two)return '這是第一步算出來的數喔！還要再算第二步。題目問的是'+q+'。';
   if(kind==='mid')return '這是上一題的答案喔！這一題問的不一樣：'+q+'。';
   if(kind==='junk')return '這個數字這題用不到喔！題目問的是'+q+'。';
@@ -595,9 +844,9 @@ function speakText(P){var t=P.ctx||'';
   else t+=P.qs||'';
   if(P.think==='err'&&P.err)t+='林克的石板寫著：'+P.err.lines.join('，')+'。請找出林克哪裡錯了。';
   if(P.think==='extra')t+='有的數字這題用不到，要仔細看。';
-  return t.replace(/□/g,'多少').replace(/−/g,'減').replace(/\+/g,'加').replace(/Brie/g,'布莉')}
+  return t.replace(/□/g,'多少').replace(/−/g,'減').replace(/×/g,'乘').replace(/\+/g,'加').replace(/Brie/g,'布莉')}
 var THINK=['story','extra','err','qpick'];
 var api={setRand:setRand,UNITS:UNITS,READY:READY,THINK:THINK,make:make,thinkMake:thinkMake,round:round,eqTrue:eqTrue,eqStr:eqStr,eqEff:eqEff,allForms:allForms,ansKind:ansKind,ansHint:ansHint,
-  calcTip:calcTip,effTxt:effTxt,riddleWhy:riddleWhy,clueOK:clueOK,speakText:speakText,GEN:GEN,MI:MI,BOX:BOX,_u:{u6:u6,thinkErr6:thinkErr6,thinkQpick6:thinkQpick6,bingOpts:bingOpts,build:build,ctxBuy:ctxBuy,ctxCmp:ctxCmp,ctxPW:ctxPW,ctxMon:ctxMon,tidy:tidy,u1:u1,u2:u2,u3:u3,u4:u4,u5:u5,riddle:riddle,thinkStory:thinkStory,thinkExtra:thinkExtra,thinkErr:thinkErr,thinkQpick:thinkQpick,packStory:packStory,partOf:partOf}};
+  calcTip:calcTip,effTxt:effTxt,riddleWhy:riddleWhy,clueOK:clueOK,speakText:speakText,GEN:GEN,MI:MI,BOX:BOX,opCh:opCh,_u:{u6:u6,u7:u7,u7addpick:u7addpick,u7beimatch:u7beimatch,u7beiguide:u7beiguide,u7mulpic:u7mulpic,u7cmpmul:u7cmpmul,u7comm:u7comm,u7plus1:u7plus1,thinkErr6:thinkErr6,thinkQpick6:thinkQpick6,thinkErr7:thinkErr7,thinkQpick7:thinkQpick7,storyU7:storyU7,bingOpts:bingOpts,build:build,ctxBuy:ctxBuy,ctxCmp:ctxCmp,ctxPW:ctxPW,ctxMon:ctxMon,tidy:tidy,u1:u1,u2:u2,u3:u3,u4:u4,u5:u5,riddle:riddle,thinkStory:thinkStory,thinkExtra:thinkExtra,thinkErr:thinkErr,thinkQpick:thinkQpick,packStory:packStory,partOf:partOf}};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.QG=api;
 })(this);

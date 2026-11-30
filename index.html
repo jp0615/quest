@@ -221,6 +221,10 @@ textarea{width:100%;font-size:16px;padding:10px;border:3px solid #cfd8d3;border-
 .legi{cursor:pointer}.legi:active{transform:translateY(2px)}
 .tile .ic{position:relative}.badge{position:absolute;top:-6px;right:calc(50% - 46px);min-width:34px;height:34px;border-radius:17px;background:#ef4b5f;color:#fff;font-size:21px;line-height:34px;font-weight:800;border:3px solid #fff;padding:0 6px;font-style:normal}
 
+/* 單元 7 分組圖、較長的連加算式 */
+.fig svg text{font-family:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",QuestRound,sans-serif}
+.opt.eqo{word-break:break-word;line-height:1.25}
+
 </style>
 </head>
 <body>
@@ -228,7 +232,7 @@ textarea{width:100%;font-size:16px;padding:10px;border:3px solid #cfd8d3;border-
 <div id="app"></div>
 <div id="toast"></div>
 <canvas id="fx"></canvas>
-<script src="gen.js?v=4"></script>
+<script src="gen.js?v=5"></script>
 <script>
 (function(){
 /* ===== 林克的解題冒險（應用題）— Brie 遊樂園第 4 個遊戲 ===== */
@@ -237,13 +241,14 @@ function $(s){return document.querySelector(s)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function rnd(n){return Math.floor(Math.random()*n)}
 function now(){return Date.now()}
-function blank(){return {v:1,stars:0,stv:1,shop:{o:{},p:{}},fx:{},units:[1,2,3,4,5,6],sound:true,chk:true,u:{},st:{},trap:0,giv:0,mid1:0,hist:[],seen:0,ev:{},tk:{},ua6:0}}
+function blank(){return {v:1,stars:0,stv:1,shop:{o:{},p:{}},fx:{},units:[1,2,3,4,5,6,7],sound:true,chk:true,u:{},st:{},trap:0,giv:0,mid1:0,hist:[],seen:0,ev:{},tk:{},ua6:0,ua7:0}}
 var D=blank();
 function load(){var b=blank(),o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   if(o&&typeof o==='object')for(var k in b)if(o[k]!==undefined)b[k]=o[k];
   b.shop=shNorm(b.shop);b.fx=fkClean(b.fx);if(!Array.isArray(b.units)||!b.units.length)b.units=[1,2,3,4,5];
   b.units=b.units.filter(function(u){return QG.READY.indexOf(+u)>=0}).map(Number);if(!b.units.length)b.units=[1,2,3,4,5];
   if(!b.ua6){if(b.units.indexOf(6)<0)b.units.push(6);b.ua6=1}  /* 單元 6 剛開放：舊紀錄只加一次，之後家長取消勾選就照家長的 */
+  if(!b.ua7){if(b.units.indexOf(7)<0)b.units.push(7);b.ua7=1}  /* 單元 7 剛開放：同樣只加一次 */
   if(!b.u||typeof b.u!=='object')b.u={};if(!b.st||typeof b.st!=='object')b.st={};if(!Array.isArray(b.hist))b.hist=[];
   if(!b.ev||typeof b.ev!=='object'||Array.isArray(b.ev))b.ev={};if(!b.tk||typeof b.tk!=='object'||Array.isArray(b.tk))b.tk={};D=b}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast('儲存失敗，請檢查儲存空間')}}
@@ -366,7 +371,15 @@ function pvSVG(P){var h0=P.nums[0],t=P.nums[1],o=P.nums[2],h='',x=8,i,j;
   for(i=0;i<t;i++){h+='<rect x="'+x+'" y="8" width="11" height="90" fill="#ffd9a8" stroke="#d98a3a" stroke-width="2"/>';for(j=1;j<10;j++)h+='<line x1="'+x+'" y1="'+(8+j*9)+'" x2="'+(x+11)+'" y2="'+(8+j*9)+'" stroke="#d98a3a" stroke-width=".8"/>';x+=16}
   x+=8;for(i=0;i<o;i++){h+='<rect x="'+(x+(i%3)*15)+'" y="'+(70-Math.floor(i/3)*15)+'" width="12" height="12" fill="#d7c8ff" stroke="#8a6fd8" stroke-width="2"/>'}x+=o?50:0;
   return '<svg viewBox="0 0 '+(x+8)+' 106" width="'+Math.min(640,x+8)+'" aria-label="百十一的圖">'+h+'</svg>'}
-function figHTML(P){var s='';if(P.pic==='cups'&&P.id!=='cupb')s=cupsSVG(P);else if(P.pic==='coins')s=coinsSVG(P);else if(P.id==='pv')s=pvSVG(P);else if(P.bar)s=barSVG(P);
+function groupsSVG(P){var v=P.v||{},g=+v.g||0,n=+v.n||0,em=P.em||v.em||'⭐';if(!g||!n)return '';
+  var cap=P.cap||'',colG=g<=5?g:(g<=8?4:5),rowG=Math.ceil(g/colG),colN=n<=5?n:5,rowN=Math.ceil(n/colN);
+  var isz=n*g>48?13:n*g>28?17:22,pad=7,gw=colN*isz+pad*2,gh=rowN*isz+pad*2+2,gap=8,W=colG*(gw+gap)+16,H=rowG*(gh+gap)+(cap?30:12),h='',i,j;
+  for(i=0;i<g;i++){var cx=i%colG,cy=Math.floor(i/colG),x=8+cx*(gw+gap),y=6+cy*(gh+gap);
+    h+='<rect x="'+x+'" y="'+y+'" width="'+gw+'" height="'+gh+'" rx="10" fill="#fff8e8" stroke="#d4a85a" stroke-width="2.4"/>';
+    for(j=0;j<n;j++){var ix=j%colN,iy=Math.floor(j/colN);h+='<text x="'+(x+pad+ix*isz+isz/2)+'" y="'+(y+pad+iy*isz+isz-1)+'" font-size="'+isz+'" text-anchor="middle">'+em+'</text>'}}
+  if(cap)h+='<text x="'+(W/2)+'" y="'+(H-8)+'" font-size="18" font-weight="800" text-anchor="middle" fill="#1f6f67" font-family="QuestRound,sans-serif">'+esc(cap)+'</text>';
+  return '<svg viewBox="0 0 '+W+' '+H+'" width="'+Math.min(640,Math.max(240,W))+'" aria-label="分組圖">'+h+'</svg>'}
+function figHTML(P){var s='';if(P.pic==='cups'&&P.id!=='cupb')s=cupsSVG(P);else if(P.pic==='coins')s=coinsSVG(P);else if(P.id==='pv')s=pvSVG(P);else if(P.pic==='groups')s=groupsSVG(P);else if(P.bar)s=barSVG(P);
   return s?'<div class="fig">'+s+'</div>':''}
 /* ---------- 村子事件＋解題要點：每個地區一則（原創小故事），進地區先看；每天第一次看完整版，之後收起來 ---------- */
 var EV={1:{t:'海拉魯平原的克洛格把寶箱的密碼弄丟了，只記得有幾個百、幾個十、幾個一！幫林克把數字找回來。',ok:'寶箱的密碼找回來了，克洛格開心地搖著葉子！',tips:['先找問句','幾個百、幾個十、幾個一','比大小，先比百位']},
@@ -374,7 +387,8 @@ var EV={1:{t:'海拉魯平原的克洛格把寶箱的密碼弄丟了，只記得
  3:{t:'鼓隆族要蓋一座新的石橋，可是尺上的數字被岩漿燙模糊了！幫他們量一量、算一算。',ok:'石橋蓋好了，鼓隆族開心地滾過去！',tips:['先找問句','接起來用加，剪掉用減','答案要寫單位「公分」']},
  4:{t:'哈特諾村要辦市集，村長的清單卻被波克布林弄亂了！幫村長把每一筆數字理清楚。',ok:'市集順利開張，大家都來買東西了！',tips:['先找問句','驗算的數不是答案','答案要寫單位']},
  6:{t:'利特族的郵差要把信送到各個村子，一路上一下收到、一下送出，包包裡的東西算不清楚了！幫他一步一步算出來。',ok:'每一封信都送到了，利特族開心地飛上天！',tips:['先找問句','先算第一步，再算第二步','第一步的答案還不是最後的答案']},
- 5:{t:'卓拉領地的水池快要乾了，大家要用杯子把水倒回去！幫卓拉族比一比誰裝得多。',ok:'水池又裝滿了，卓拉族游得好開心！',tips:['同樣的杯子才能比','杯數越多，水越多','答案要寫單位「杯」']}};
+ 5:{t:'卓拉領地的水池快要乾了，大家要用杯子把水倒回去！幫卓拉族比一比誰裝得多。',ok:'水池又裝滿了，卓拉族游得好開心！',tips:['同樣的杯子才能比','杯數越多，水越多','答案要寫單位「杯」']},
+ 7:{t:'格魯德小鎮的市集要開張了，攤位上的東西都是一組一組的，大家分不清楚「幾的幾倍」！幫林克把每一組數清楚。',ok:'市集的東西都數清楚了，格魯德族開心地跳起舞來！',tips:['先找問句','一樣多的幾組，可以用「幾的幾倍」','不要加錯單位（要數的是什麼，不要數成組數）']}};
 var REG=0,EVOPEN=false;
 function evSeen(u){return D.ev&&D.ev[u]===fkDay()}
 function evSpeak(u){var E=EV[u],U=QG.UNITS[u];return U.r+'。'+(uProg(u)>=1?'事件解決了！'+E.ok:E.t)+'解題要點：'+E.tips.join('。')+'。'}
@@ -397,9 +411,9 @@ function cloud(cx,cy,s,op){return '<g opacity="'+op.toFixed(2)+'" fill="#fff"><e
 function uProg(u){var n=((D.u[u]||{}).n|0);return Math.min(1,n/10)}
 function heartsN(){var n=0;QG.READY.forEach(function(u){if(uProg(u)>=1)n++});return n}
 function litN(){var n=0;QG.READY.forEach(function(u){if(uProg(u)>0)n++});return n}
-function mapSVG(){var h='<svg viewBox="0 0 1040 680" aria-label="冒險地圖"><defs><radialGradient id="sea" cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="#b9e6f7"/><stop offset="1" stop-color="#8fcdea"/></radialGradient></defs><rect width="1040" height="680" fill="url(#sea)"/>';
+function mapSVG(){var h='<svg viewBox="0 0 1040 680" aria-label="冒險地圖"><defs><radialGradient id="sea" cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="#b9e6f7"/><stop offset="1" stop-color="#8fcdea"/></radialGradient></defs><g pointer-events="none"><rect width="1040" height="680" fill="url(#sea)"/>';
   h+='<path d="'+blob(520,345,470,1.3)+'" fill="#f3e6bf"/><path d="'+blob(520,345,450,1.3)+'" fill="#cfe9a8"/>';
-  var path=[1,2,4,5,3,1,6];h+='<path d="M'+path.map(function(u){return MAPR[u][0]+' '+MAPR[u][1]}).join(' L')+'" fill="none" stroke="#b08a5a" stroke-width="5" stroke-dasharray="2 14" stroke-linecap="round" opacity=".7"/>';
+  var path=[1,2,4,5,3,1,6,7];h+='<path d="M'+path.map(function(u){return MAPR[u][0]+' '+MAPR[u][1]}).join(' L')+'" fill="none" stroke="#b08a5a" stroke-width="5" stroke-dasharray="2 14" stroke-linecap="round" opacity=".7"/></g>';
   Object.keys(MAPR).forEach(function(k){var u=+k,m=MAPR[u],U=QG.UNITS[u],soon=!!U.soon,p=soon?0:uProg(u),n=soon?0:Math.min(10,(D.u[u]||{}).n|0);
     h+=(soon?'<g>':'<g class="reg" data-a="region" data-u="'+u+'" role="button" aria-label="'+esc(U.r)+'">')+'<path d="'+blob(m[0],m[1],m[2],u*1.7)+'" fill="'+m[3]+'" stroke="#fff" stroke-width="5" opacity="'+(soon?.55:1)+'"/>';
     h+='<text x="'+m[0]+'" y="'+(m[1]-8)+'" font-size="'+(soon?40:54)+'" text-anchor="middle" opacity="'+(soon?.5:1)+'">'+U.e+'</text>';
@@ -422,7 +436,7 @@ function shrineSVG(){var due=fxDue().length,w=fxWait(),x=700,y=600,F='font-famil
 /* ---------- 畫面 ---------- */
 function go(v){view=v;try{speechSynthesis.cancel()}catch(e){}render();window.scrollTo(0,0)}
 function render(){if(view==='home')home();else if(view==='map')mapView();else if(view==='region')regionView();else if(view==='shop')shopView();else if(view==='parent')parentView();else if(view==='trial')trialView();else if(view==='result')resultView();else home()}
-var LETTERS=['Brie，今天也和林克一起挑戰神廟的試煉吧！','每一個試煉都要先讀懂題目喔，慢慢來沒關係！','聽說卓拉領地的迷霧，被試煉的光照亮了一點點…','打開寶箱的時候，記得先想想「題目問什麼」！','波克布林又在搗蛋了，我們用數學打敗它們吧！','利特村的郵差在等你，一步一步幫他把信算清楚吧！'];
+var LETTERS=['Brie，今天也和林克一起挑戰神廟的試煉吧！','每一個試煉都要先讀懂題目喔，慢慢來沒關係！','聽說卓拉領地的迷霧，被試煉的光照亮了一點點…','打開寶箱的時候，記得先想想「題目問什麼」！','波克布林又在搗蛋了，我們用數學打敗它們吧！','利特村的郵差在等你，一步一步幫他把信算清楚吧！','格魯德小鎮的市集開張了，一組一組的東西要用「幾的幾倍」來數喔！'];
 function campHTML(){var o=SHOP.filter(function(it){return shOwn(it.id)}),h='<div class="camp"><span class="lbl">🏕️ 林克的營地</span>';
   if(!o.length)h+='<div class="emp">用 ⭐ 在星星商店買冒險用品，就會出現在這裡！</div>';
   else o.forEach(function(it,i){var x=4+(i+.5)*(92/Math.max(o.length,6));h+='<span class="it" style="left:'+x.toFixed(1)+'%;transform:translateX(-50%)">'+it.e+'</span>'});
@@ -439,7 +453,7 @@ function home(){var due=fxDue().length,L=LETTERS[(new Date().getDate()+(D.seen|0
   app.innerHTML=h}
 function mapView(){var h=topbar(true)+'<h2>🗺️ 冒險地圖</h2><div class="mid" style="margin-bottom:10px">點一個地區，看看村子發生什麼事！完成 10 個試煉，迷霧就會散開，還會得到一顆 ❤️</div><div class="mapw">'+mapSVG()+'</div><div class="mapleg">';
   QG.READY.forEach(function(u){var U=QG.UNITS[u],n=(D.u[u]||{}).n|0,on=D.units.indexOf(u)>=0;h+='<div class="legi" data-a="region" data-u="'+u+'">'+U.e+' <b>'+U.r+'</b>・'+U.n+(on?'':'（家長設定沒有選）')+'<div class="bar"><i style="width:'+Math.round(uProg(u)*100)+'%"></i></div><small style="color:#5c6b62">完成 '+n+' 個試煉'+(n>=10?' 🚩':'')+'</small></div>'});
-  app.innerHTML=h+'<div style="grid-column:span 2;color:#7d8a93">☁️ 格魯德小鎮、海布拉地區⋯還在迷霧裡，以後學到新的單元就會開放！</div></div><button class="btn" style="margin-top:14px" data-a="start">⚔️ 去挑戰試煉</button>'}
+  app.innerHTML=h+'<div style="grid-column:span 2;color:#7d8a93">☁️ 海布拉地區、費羅尼地區⋯還在迷霧裡，以後學到新的單元就會開放！</div></div><button class="btn" style="margin-top:14px" data-a="start">⚔️ 去挑戰試煉</button>'}
 var SHASK=null;
 function shopView(){var bal=shBal(),h=topbar(true)+'<h2>🛍️ 星星商店</h2><div class="shbal">可以用 ⭐ <b>'+bal+'</b> 顆<small>總共拿過 ⭐ '+(D.stars|0)+' 顆</small></div>'+
   '<div class="mid" style="margin:8px 0">每個試煉「一次就做對」拿 ⭐ 1 顆，5 個全部一次就對再多 ⭐ 3 顆。<br>買到的冒險用品會放在首頁的 🏕️ 林克的營地，買一次就一直都在！</div><div class="shgrid">';
@@ -452,7 +466,7 @@ function shopView(){var bal=shBal(),h=topbar(true)+'<h2>🛍️ 星星商店</h2
 /* ---------- 試煉 ---------- */
 var SL2={ask:'問什麼',extra:'用不到的數',eq:'第一步',calc:'計算',eq2:'第二步',calc2:'計算',bing2:'併式',ans2:'寫答案'};
 function slab(P,s){return (P.two&&P.parts&&SL2[s])||SL[s]}
-var SL={ask:'問什麼',eq:'列算式',calc:'計算',check:'驗算',ans:'寫答案',pick:'找線索',extra:'用不到的數',spot:'哪裡錯了',qpick:'選問句',ask2:'再問什麼',eq2:'再列式',calc2:'再計算',ans2:'再寫答案'},NUMS='①②③④⑤⑥⑦⑧';
+var SL={ask:'問什麼',eq:'列算式',calc:'計算',check:'驗算',ans:'寫答案',pick:'找線索',extra:'用不到的數',spot:'哪裡錯了',qpick:'選問句',bei:'幾的幾倍',ask2:'再問什麼',eq2:'再列式',calc2:'再計算',ans2:'再寫答案'},NUMS='①②③④⑤⑥⑦⑧';
 function startRound(reg){var avoid={};for(var k in D.fx)avoid[k]=1;reg=+reg||0;if(!QG.UNITS[reg]||QG.READY.indexOf(reg)<0)reg=0;var q=QG.round(reg?[reg]:D.units,5,avoid);
   q.forEach(function(P){if(P.check&&D.chk===false&&String(P.id).indexOf('chk')!==0){P.check=null;P.steps=P.steps.filter(function(s){return s!=='check'})}});
   G={q:q,i:0,fix:false,first:0,st:0,done:[],fixed:0,better:0,reg:reg};D.seen=(D.seen|0)+1;save();newTrial();go('trial')}
@@ -461,7 +475,7 @@ function twoPre(){return S.P.steps.indexOf('eq')>S.si}
 function startFix(){var ks=fxDue().slice(0,5);if(!ks.length){toast(Object.keys(D.fx).length?'石板今天已經修過了，明天再來喔！':'目前沒有裂開的石板 👍');return}
   G={q:ks.map(function(k){var P=JSON.parse(JSON.stringify(D.fx[k].q));P.key=k;return P}),i:0,fix:true,first:0,st:0,done:[],fixed:0,better:0};
   G.q.forEach(function(P){if(P.ask)P.ask.opts=shuffle(P.ask.opts);if(P.eq)P.eq.opts=shuffle(P.eq.opts);if(P.ans&&P.ans.opts)P.ans.opts=shuffle(P.ans.opts);
-    if(P.extra)P.extra.opts=shuffle(P.extra.opts);if(P.err)P.err.opts=shuffle(P.err.opts);if(P.qpick)P.qpick.opts=shuffle(P.qpick.opts);if(P.bing)P.bing.opts=shuffle(P.bing.opts);
+    if(P.extra)P.extra.opts=shuffle(P.extra.opts);if(P.err)P.err.opts=shuffle(P.err.opts);if(P.qpick)P.qpick.opts=shuffle(P.qpick.opts);if(P.bing)P.bing.opts=shuffle(P.bing.opts);if(P.bei)P.bei.opts=shuffle(P.bei.opts);
     if(P.parts)P.parts.forEach(function(x){if(x.ask)x.ask.opts=shuffle(x.ask.opts);if(x.eq)x.eq.opts=shuffle(x.eq.opts);if(x.choice)x.choice.opts=shuffle(x.choice.opts)})});newTrial();go('trial')}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=rnd(i+1),t=a[i];a[i]=a[j];a[j]=t}return a}
 function newTrial(){S={P:G.q[G.i],si:0,tries:0,miss:false,eq:null,val:'',firsts:{},cross:{},checked:false,hint:'',hk:'',okI:{},noI:{},lock:false,scr:false,xsel:{}}}
@@ -469,8 +483,9 @@ function curStep(){return S.P.steps[S.si]}
 function stepBase(s){return String(s||'').replace(/2$/,'')}
 function storyPart(){return /2$/.test(curStep())?1:0}
 function curProb(){var P=S.P,i,p,o,k;
-  if(isTwo(P)){i=storyPart();p=P.parts[i];o={};for(k in P)o[k]=P[k];['ans','eq','canon','eff','kind','unk','v','lab','bar','why','sq'].forEach(function(k){if(p[k]!==undefined)o[k]=p[k]});
-    o.why={};for(k in P.why)o.why[k]=P.why[k];for(k in p.why)o.why[k]=p.why[k];o.nums=P.nums;o.qs=P.qs;o.ansQ=P.qs;o.mid=P.mid;o.ans=i?P.ans:p.ans;return o}if(P.think==='story'&&P.parts){i=storyPart();p=P.parts[i];o={};for(k in P)o[k]=P[k];for(k in p)if(p[k]!==undefined&&k!=='choice')o[k]=p[k];if(p.choice){o.ans=p.choice;o.ansV=p.ansV}if(i)o.mid=P.parts[0].ans;o.qs=p.qs;o.ansQ=p.ansQ||p.qs;return o}return P}
+  if(isTwo(P)){i=storyPart();p=P.parts[i];o={};for(k in P)o[k]=P[k];['ans','eq','canon','eff','kind','unk','v','lab','bar','why','sq','unit'].forEach(function(k){if(p[k]!==undefined)o[k]=p[k]});
+    o.why={};for(k in P.why)o.why[k]=P.why[k];for(k in p.why)o.why[k]=p.why[k];o.nums=P.nums;o.qs=P.qs;o.ansQ=P.qs;o.mid=P.mid;o.ans=i?P.ans:p.ans;
+    if(!i&&stepBase(curStep())==='ans'){o.qs=p.qs||p.sq||P.qs;o.ansQ=p.ansQ||p.sq||p.qs||P.qs}return o}if(P.think==='story'&&P.parts){i=storyPart();p=P.parts[i];o={};for(k in P)o[k]=P[k];for(k in p)if(p[k]!==undefined&&k!=='choice')o[k]=p[k];if(p.choice){o.ans=p.choice;o.ansV=p.ansV}if(i)o.mid=P.parts[0].ans;o.qs=p.qs;o.ansQ=p.ansQ||p.qs;return o}return P}
 function problemHTML(){var P=S.P,s=curStep(),base=stepBase(s),i;
   if(isTwo(P)){i=storyPart();var h2=esc(P.ctx)+'<span class="qs'+(S.si>0?' hl':'')+'">'+esc(P.qs)+'</span>';
     if(!twoPre()){h2+='<div class="qpart '+(i?'done':'on')+'">🪜 第一步：'+esc(P.parts[0].sq)+(i?'　✔ '+P.mid+(P.unit?' '+esc(P.unit):''):'')+'</div>';if(i)h2+='<div class="qpart on">🪜 第二步：'+esc(P.parts[1].sq)+'</div>'}
@@ -482,7 +497,7 @@ function problemHTML(){var P=S.P,s=curStep(),base=stepBase(s),i;
   return esc(P.ctx)+'<span class="qs'+(S.si>0||base!=='ask'?' hl':'')+'">'+esc(P.qs)+'</span>'}
 function trialView(){var P=S.P,U=QG.UNITS[P.u]||{},mid='<div class="stam">'+stamina(G.i,G.i,G.q.length)+'試煉 '+(G.i+1)+' / '+G.q.length+'</div>';
   var top='<div class="top"><div class="l"><button class="btn small stone" data-a="quit">✖ 離開</button></div>'+mid+'<div class="r"><div class="pill">⭐ '+(D.stars|0)+'</div></div></div>';
-  var shrine='<div class="shrine"><div class="glow"></div><button class="spk" data-a="read" aria-label="唸題目">🔊</button><span class="ttag">'+(G.fix?'🪨 修補石板':'⚔️ '+esc(U.r||'')+'的試煉')+'</span><div class="ptext">'+problemHTML()+'</div>'+(isTwo(P)&&twoPre()?'':figHTML(curProb()))+'</div>';
+  var shrine='<div class="shrine"><div class="glow"></div><button class="spk" data-a="read" aria-label="唸題目">🔊</button><span class="ttag">'+(G.fix?'🪨 修補石板':'⚔️ '+esc(U.r||'')+'的試煉')+'</span><div class="ptext">'+problemHTML()+'</div>'+(isTwo(P)&&twoPre()&&P.pic!=='groups'?'':figHTML(curProb()))+'</div>';
   var chips='<div class="steps">'+P.steps.map(function(s,i){return '<span class="'+(i<S.si?'done':i===S.si?'on':'')+'">'+NUMS[i]+' '+slab(P,s)+'</span>'}).join('')+'</div>';
   app.innerHTML=top+'<div class="trial"><div>'+shrine+'</div><div>'+chips+'<div id="hint" class="hintb">'+hintHTML()+'</div><div id="sb" class="stepbox">'+stepHTML()+'</div><div id="scrw">'+(S.scr?scrHTML():'')+'</div></div></div>';
   if(S.scr)scrInit();
@@ -492,7 +507,7 @@ function fitTrial(){var tr=document.querySelector('.trial');if(!tr)return;tr.cla
 function setHint(t,k){S.hint=t;S.hk=k||'';var h=$('#hint');if(h){h.innerHTML=hintHTML();fitTrial();if(t)setTimeout(function(){try{h.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}},40)}}
 function padHTML(){var k=['1','2','3','4','5','6','7','8','9','del','0','go'];return '<div class="pad">'+k.map(function(x){return '<button class="key'+(x==='go'?' go':x==='del'?' del':'')+'" data-a="key" data-k="'+x+'">'+(x==='del'?'⌫':x==='go'?'✔':x)+'</button>'}).join('')+'</div>'}
 function ib(){return '<span id="ib" class="inbox blink">'+esc(S.val)+'</span>'}
-function eqWithBox(e){function f(v){return v===null?ib():String(v)}return f(e.x)+' '+(e.op==='+'?'+':QG.MI)+' '+f(e.y)+' = '+f(e.z)}
+function eqWithBox(e){function f(v){return v===null?ib():String(v)}return f(e.x)+' '+(QG.opCh?QG.opCh(e.op):(e.op==='+'?'+':e.op==='×'?'×':QG.MI))+' '+f(e.y)+' = '+f(e.z)}
 function stepHTML(){var P=curProb(),s0=curStep(),s=stepBase(s0),h='';
   if(s==='ask'){h='<div class="sq">這個試煉要我們找什麼？<small>'+(s0==='ask2'?'這一題問的不一樣喔，先讀第二問':'先讀題目最後一句（有「？」的那一句）')+'</small></div><div class="opts">'+
     P.ask.opts.map(function(o,i){return '<button class="opt'+(S.okI[i]?' ok':S.noI[i]?' no':S.show===i?' show':'')+'" data-a="opt" data-i="'+i+'">'+esc(o.t)+'？</button>'}).join('')+'</div>'}
@@ -500,7 +515,7 @@ function stepHTML(){var P=curProb(),s0=curStep(),s=stepBase(s0),h='';
     h='<div class="sq">'+(P.sq?(s0==='eq2'?'第二步：':'第一步：先算')+'「'+esc(P.sq.replace(/？$/,''))+'」，用哪一個算式？':'要用哪一個算式？')+'<small>□ 代表不知道的數'+(P.sq&&s0==='eq2'?'・第一步算出來的 '+P.mid+' 要用上':'')+(nOK>1?'・對的算式不只一個喔，選一個你喜歡的':'')+'</small></div><div class="opts">'+
     P.eq.opts.map(function(e,i){return '<button class="opt eqo'+(S.okI[i]?' ok':S.noI[i]?' no':S.show===i?' show':'')+'" data-a="opt" data-i="'+i+'">'+esc(e.s)+'</button>'}).join('')+'</div>'}
   else if(s==='calc'){var line=S.eq?eqWithBox(S.eq):(P.calc?esc(P.calc.s).replace('□',ib()):esc((P.canon||'').replace('□','□')).replace('□',ib()));
-    h='<div class="sq">算算看，□ 是多少？</div><div class="eqline">'+line+'</div>'+padHTML()+(S.eq?'<div class="tool"><button class="btn small purple" data-a="scr">📝 '+(S.scr?'收起草稿紙':'草稿紙（直式）')+'</button></div>':'')}
+    h='<div class="sq">算算看，□ 是多少？</div><div class="eqline">'+line+'</div>'+padHTML()+(S.eq&&S.eq.op!=='×'?'<div class="tool"><button class="btn small purple" data-a="scr">📝 '+(S.scr?'收起草稿紙':'草稿紙（直式）')+'</button></div>':'')}
   else if(s==='check'){var c=P.check;h='<div class="sq">🔍 驗算：把答案放回去算算看<small>算出來要和題目裡的 '+c.cmp+' 一樣，答案才是對的</small></div><div class="eqline">'+c.x+' '+(c.op==='+'?'+':QG.MI)+' '+c.y+' = '+ib()+'</div>'+padHTML()}
   else if(s==='ans'){var ch=P.ans&&P.ans.type==='choice'?P.ans:null;
     if(ch){h='<div class="ansq">題目問：<b>'+esc(P.qs)+'</b></div><div class="sq">答：（　？　）'+esc(ch.post||'')+'</div><div class="opts" style="grid-template-columns:1fr 1fr">'+
@@ -516,6 +531,8 @@ function stepHTML(){var P=curProb(),s0=curStep(),s=stepBase(s0),h='';
     S.P.bing.opts.map(function(o,i){return '<button class="opt eqo'+(S.okI[i]?' ok':S.noI[i]?' no':S.show===i?' show':'')+'" data-a="opt" data-i="'+i+'">'+esc(o.t)+'</button>'}).join('')+'</div>'}
   else if(s==='qpick'){h='<div class="sq">哪一句才是這題要問的？<small>先看石板上的算式和線段圖</small></div><div class="opts">'+
     S.P.qpick.opts.map(function(o,i){return '<button class="opt'+(S.okI[i]?' ok':S.noI[i]?' no':S.show===i?' show':'')+'" data-a="opt" data-i="'+i+'">'+esc(o.t)+'？</button>'}).join('')+'</div>'}
+  else if(s==='bei'){h='<div class="sq">有幾個，是幾的幾倍？<small>先看一組有幾個、有幾組</small></div><div class="opts">'+
+    S.P.bei.opts.map(function(o,i){return '<button class="opt'+(S.okI[i]?' ok':S.noI[i]?' no':S.show===i?' show':'')+'" data-a="opt" data-i="'+i+'">'+esc(o.t)+'</button>'}).join('')+'</div>'}
   return h}
 function stepAgain(){var sb=$('#sb');if(sb)sb.innerHTML=stepHTML()}
 function rec(step,ok){step=stepBase(step);if(S.firsts[step])return;S.firsts[step]=1;var o=D.st[step]||{c:0,w:0};if(ok)o.c++;else o.w++;D.st[step]=o}
@@ -527,23 +544,24 @@ function nextStep(delay){S.lock=true;setTimeout(function(){if(view!=='trial'||!S
 function onOpt(i){if(S.lock)return;var P=curProb(),s0=curStep(),s=stepBase(s0),o,ok,opts,why,first;
   if(s==='ask'){opts=P.ask.opts;o=opts[i];ok=o.ok}else if(s==='eq'){opts=P.eq.opts;o=opts[i];ok=o.ok}
   else if(s==='ans'){opts=(P.ans&&P.ans.opts)||[];o=opts[i];ok=o&&o.ok}else if(s==='spot'){opts=S.P.err.opts;o=opts[i];ok=o.ok}
-  else if(s==='qpick'){opts=S.P.qpick.opts;o=opts[i];ok=o.ok}else if(s==='bing'){opts=S.P.bing.opts;o=opts[i];ok=o.ok}else return;
+  else if(s==='qpick'){opts=S.P.qpick.opts;o=opts[i];ok=o.ok}else if(s==='bing'){opts=S.P.bing.opts;o=opts[i];ok=o.ok}else if(s==='bei'){opts=S.P.bei.opts;o=opts[i];ok=o.ok}else return;
   if(S.noI[i]||!o)return;
   if(ok){rec(s0,true);S.okI[i]=1;sndOk();
-    if(s==='eq'){S.eq=o;setHint(o.canon?'✨ 對！就用這個算式。':'✨ 這樣想也可以！'+esc(o.s)+' 也是對的算式。','')}
+    if(s==='eq'){S.eq=(o&&o.op&&('x' in o))?o:null;setHint(o.op==='×'&&o.canon&&S.P.bm?'✨ 對！'+o.x+' 是被乘數，'+o.y+' 是乘數。':o.alt&&o.op==='×'?'✨ 這樣想也可以！'+esc(o.s)+' 和另一個算式的答案一樣。':o.canon?'✨ 對！就用這個算式。':'✨ 這樣想也可以！'+esc(o.s||o.t||'')+' 也是對的算式。','')}
     else if(s==='ask')setHint('✨ 對！我們要找「'+esc(o.t)+'」。','');
+    else if(s==='bei')setHint('✨ 對！'+esc(o.t)+'。','');
     else if(s==='qpick'){S.eq=((S.P.eq&&S.P.eq.opts)||[]).filter(function(e){return e.canon})[0]||((S.P.eq&&S.P.eq.opts)||[]).filter(function(e){return e.ok})[0]||null;setHint('✨ 對！這題要問的是「'+esc(o.t)+'」。','')}
     else if(s==='bing')setHint('✨ 對！'+esc(o.t.replace('□',String(P.ans)))+'，兩步寫成一個算式。','');
     else if(s==='spot')setHint(S.P.err.kind==='none'?'✨ 對！林克這一題其實都算對了。':'✨ 對！林克是「'+esc(o.t)+'」。','');
     else setHint('✨ 答對了！','');
     stepAgain();nextStep(s==='eq'?1100:800);return}
   S.noI[i]=1;
-  why=s==='ask'?P.why.ask:s==='eq'?P.why.eq:s==='bing'?S.P.why.bing:s==='spot'?S.P.why.spot:s==='qpick'?S.P.why.qpick:(P.why.ans||'再看一次題目的數字。');
+  why=s==='ask'?P.why.ask:s==='eq'?P.why.eq:s==='bing'?S.P.why.bing:s==='spot'?S.P.why.spot:s==='qpick'?S.P.why.qpick:s==='bei'?(S.P.why.bei||P.why.bei): (P.why.ans||'再看一次題目的數字。');
   first=s==='ask'?(s0==='ask2'?'這一題問的不一樣喔。再讀一次第二問：「'+esc(P.qs)+'」':'再讀一次題目最後一句：「'+esc(P.qs)+'」'):
     s==='eq'?(P.sq?'先看這一步要找什麼：「'+esc(P.sq)+'」。是合起來，還是拿掉？看看線段圖的 ？ 在哪裡。':'想一想：要找的是合起來的、剩下的，還是相差的？看看線段圖的 ？ 在哪裡。'):
     s==='spot'?'再看看林克的石板，特別注意他最後寫的「答」。':
     s==='bing'?'看看上面的兩步：第一步是加還是減？第二步呢？':
-    s==='qpick'?(S.P.two?'石板上的算式有三個數，是算到最後的答案。選跟它一樣意思的問句。':'想一想：石板上的算式是合起來，還是拿掉？選跟它一樣意思的問句。'):'再比一比題目裡的數字喔！';
+    s==='qpick'?(S.P.two?'石板上的算式有三個數，是算到最後的答案。選跟它一樣意思的問句。':'想一想：石板上的算式是合起來，還是拿掉？選跟它一樣意思的問句。'):s==='bei'?'先想：一組有幾個？有幾組？「A 的 B 倍」就是 B 個 A。':'再比一比題目裡的數字喔！';
   wrong(s0,first,esc(why));if(S.tries>=3){S.show=opts.map(function(x){return x.ok}).indexOf(true)}stepAgain()}
 function onKey(k){if(S.lock)return;var s=stepBase(curStep()),P=curProb();if(['calc','check','ans'].indexOf(s)<0||(s==='ans'&&P.ans&&P.ans.type==='choice'))return;
   if(k==='del'){S.val=S.val.slice(0,-1);sndTap()}else if(k==='go'){submit();return}else{if(S.val.length>=3)return;S.val=(S.val+k).replace(/^0+(?=\d)/,'');sndTap()}
@@ -607,11 +625,11 @@ function resultView(){var p=G.first/G.q.length,us={};G.done.forEach(function(d){
 function pct(o){var n=o?(o.c+o.w):0;return n?Math.round(o.c/n*100):null}
 function parentView(){var h=topbar(true)+'<h2>⚙️ 家長設定</h2><div class="card"><b style="font-size:24px">📚 練習的單元（康軒二上）</b>';
   QG.READY.forEach(function(u){var U=QG.UNITS[u];h+='<label class="set"><input type="checkbox" class="su" data-u="'+u+'"'+(D.units.indexOf(u)>=0?' checked':'')+'>單元 '+u+'　'+U.n+'（'+U.r+'）</label>'});
-  h+='<div style="font-size:17px;color:#6a7a70;margin-top:8px">單元 7～10（乘法應用⋯）之後會加進來。單元 6 是兩步驟：先問最後要找什麼，再「第一步」「第二步」分開算，有時再寫成併式。單元 1～5 大部分是熟悉的一步驟應用題，偶爾會出現思考石板：同一則故事兩問、哪個數字用不到、幫林克找錯、選對的問句。沒有計時。</div></div>';
+  h+='<div style="font-size:17px;color:#6a7a70;margin-top:8px">單元 8～10（乘法（二）⋯）之後會加進來。單元 7 是乘法（一）：先用加法看出「幾的幾倍」，再寫乘法算式（2、4、5、8 的乘法）。單元 6 是兩步驟：先問最後要找什麼，再「第一步」「第二步」分開算，有時再寫成併式。單元 1～5 大部分是熟悉的一步驟應用題，偶爾會出現思考石板：同一則故事兩問、哪個數字用不到、幫林克找錯、選對的問句。沒有計時。</div></div>';
   h+='<div class="card"><b style="font-size:24px">🎛️ 設定</b><label class="set"><input type="checkbox" id="s_sound"'+(D.sound!==false?' checked':'')+'>🎵 音效</label>'+
    '<label class="set"><input type="checkbox" id="s_chk"'+(D.chk!==false?' checked':'')+'>🔍 單元 2、3 也常常加入「驗算」步驟（單元 4 的解題和驗算一定有）</label>'+
    '<div style="font-size:17px;color:#6a7a70;margin-top:8px">每題右上角的 🔊 會用 iPad 內建的中文語音唸題目。</div></div>';
-  var st=D.st||{},rows=[['ask','① 看懂題目問什麼'],['eq','② 選對算式'],['calc','③ 計算'],['check','🔍 驗算'],['ans','✍️ 寫對答案'],['pick','🔎 數字線索'],['extra','哪個數字用不到'],['spot','幫林克找錯'],['qpick','選對的問句'],['bing','🧩 兩步寫成併式']];
+  var st=D.st||{},rows=[['ask','① 看懂題目問什麼'],['eq','② 選對算式'],['calc','③ 計算'],['check','🔍 驗算'],['ans','✍️ 寫對答案'],['pick','🔎 數字線索'],['extra','哪個數字用不到'],['spot','幫林克找錯'],['qpick','選對的問句'],['bei','幾的幾倍'],['bing','🧩 兩步寫成併式']];
   h+='<div class="card"><b style="font-size:24px">📈 哪一步最需要練習（第一次就做對的比例）</b>';
   rows.forEach(function(r){var p=pct(st[r[0]]),n=st[r[0]]?st[r[0]].c+st[r[0]].w:0;h+='<div class="srow"><span class="nm">'+r[1]+'</span>'+(n?'<div class="bar"><i style="width:'+p+'%;background:'+(p>=85?'#5cbf4a':p>=60?'#ffc23d':'#ef6b6b')+'"></i></div><span style="width:130px;text-align:right">'+p+'%・'+n+' 次</span>':'<span style="flex:1;color:#8a958e">還沒練過</span>')+'</div>'});
   var tkr=[['story','同一則故事兩問'],['extra','哪個數字用不到'],['err','幫林克找錯'],['qpick','選對的問句']],tk=D.tk||{};
