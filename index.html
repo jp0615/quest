@@ -240,7 +240,7 @@ body{background:radial-gradient(1000px 500px at 50% -8%,rgba(255,255,255,.7),rgb
 /* ===== 原創圖示（取代系統 emoji）與營地插畫 ===== */
 .ei{display:inline-block;position:relative;width:1.18em;height:1.18em;vertical-align:-.22em;line-height:1;pointer-events:none;flex:none;font-style:normal}
 .ei svg{display:block;width:100%;height:100%;overflow:visible}
-.ei .eit{display:inline-block;width:1px;height:1px;margin:0 -1px 0 0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;opacity:0;vertical-align:top;font-size:1px}
+emo-t.eit{display:inline;font-size:0;line-height:0;letter-spacing:0;color:transparent}
 .tile .ic .ei{width:64px;height:64px;vertical-align:top}
 .shit .e svg{width:76px;height:76px;display:block;margin:2px auto 0;filter:drop-shadow(0 4px 0 rgba(91,70,54,.12))}
 .camp{position:relative;height:auto;aspect-ratio:720/210;border-radius:24px;overflow:hidden;margin-top:16px;background:#fff3d6;box-shadow:0 6px 0 rgba(70,110,60,.18);border:4px solid #fff}
@@ -431,9 +431,9 @@ var RE=new RegExp('(?:'+keys.join('|')+')\\uFE0F?','g');
 function svg(n,cls,vb){return '<svg viewBox="'+(vb||'0 0 64 64')+'" aria-hidden="true" focusable="false"'+(cls?' class="'+cls+'"':'')+'>'+(I[n]||'')+'</svg>'}
 function ic(n,cls){return '<emo-i class="ei'+(cls?' '+cls:'')+'" aria-hidden="true">'+svg(n)+'</emo-i>'}
 var TPL={};
-function node(n,raw){var t=TPL[n];if(!t){var d=document.createElement('emo-i');d.className='ei';d.innerHTML=svg(n);TPL[n]=t=d}var c=t.cloneNode(true),x=document.createElement('span');x.className='eit';x.textContent=raw;c.appendChild(x);return c}
+function node(n,raw){var t=TPL[n];if(!t){var d=document.createElement('emo-i');d.className='ei';d.innerHTML=svg(n);TPL[n]=t=d}var c=t.cloneNode(true),x=document.createElement('emo-t');x.className='eit';x.textContent=raw;var f=document.createDocumentFragment();f.appendChild(c);f.appendChild(x);return f}
 var SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1,OPTION:1,SELECT:1,TITLE:1,CANVAS:1,NOSCRIPT:1};
-function okNode(t){for(var p=t.parentNode;p&&p.nodeType===1;p=p.parentNode){if(SKIP[p.tagName]||p.namespaceURI==='http://www.w3.org/2000/svg')return false;var c=p.classList;if(c&&(c.contains('ei')||c.contains('noei')))return false}return !!(t.parentNode)}
+function okNode(t){for(var p=t.parentNode;p&&p.nodeType===1;p=p.parentNode){if(SKIP[p.tagName]||p.namespaceURI==='http://www.w3.org/2000/svg')return false;var c=p.classList;if(c&&(c.contains('ei')||c.contains('eit')||c.contains('noei')))return false}return !!(t.parentNode)}
 function fix(t){var v=t.nodeValue;if(!v)return;RE.lastIndex=0;if(!RE.test(v)||!okNode(t))return;RE.lastIndex=0;var f=document.createDocumentFragment(),last=0,m;
   while((m=RE.exec(v))){var n=M[m[0].replace(/\uFE0F/g,'')];if(!n||!I[n])continue;if(m.index>last)f.appendChild(document.createTextNode(v.slice(last,m.index)));f.appendChild(node(n,m[0]));last=m.index+m[0].length}
   if(!last)return;if(last<v.length)f.appendChild(document.createTextNode(v.slice(last)));var pa=t.parentNode,d='';try{d=getComputedStyle(pa).display}catch(e){}
@@ -460,7 +460,7 @@ if(document.body)start();else document.addEventListener('DOMContentLoaded',start
 return {svgT:svgT,I:I,M:M,svg:svg,ic:ic,scan:scan,ani:ani,ball:{p:BALLP,s:BALLS},face:face,hl:hl,sp4:sp4,S:S,T:T,s:s,O:O}})();
 
 </script>
-<script src="gen.js?v=7"></script>
+<script src="gen.js?v=8"></script>
 <script>
 (function(){
 /* ===== 林克的解題冒險（應用題）— Brie 遊樂園第 4 個遊戲 ===== */
