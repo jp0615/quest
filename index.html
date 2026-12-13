@@ -225,6 +225,18 @@ textarea{width:100%;font-size:16px;padding:10px;border:3px solid #cfd8d3;border-
 .fig svg text{font-family:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",QuestRound,sans-serif}
 .opt.eqo{word-break:break-word;line-height:1.25}
 
+/* ===== 質感統一：立體按鈕、星星徽章、柔光（繪本風配色不變） ===== */
+body{background:radial-gradient(1000px 500px at 50% -8%,rgba(255,255,255,.7),rgba(255,255,255,0) 62%) fixed,linear-gradient(180deg,#bfe8ff 0%,#e3f6ff 34%,#f2fbe6 70%,#e4f5d2 100%) fixed}
+.btn{position:relative;isolation:isolate;transition:transform .12s cubic-bezier(.3,.7,.4,1.4),box-shadow .12s;text-shadow:0 1.5px 0 rgba(0,0,0,.12)}
+.btn::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.36) 0,rgba(255,255,255,.1) 42%,rgba(255,255,255,0) 54%,rgba(0,0,0,.05) 100%);pointer-events:none;z-index:-1}
+.btn:not(.small){filter:drop-shadow(0 8px 10px rgba(50,90,60,.12))}
+.btn:active{transform:translateY(4px) scale(.985)}
+.btn.gold{text-shadow:0 1.5px 0 rgba(255,255,255,.45)}
+.card{box-shadow:0 6px 0 rgba(70,110,60,.13),0 14px 26px rgba(50,90,60,.08)}
+.pill.stars{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(180deg,#fffef6,#fff1c2);border:2px solid #ffe08a;padding:5px 18px 5px 8px;color:#c27400;box-shadow:inset 0 2px 0 #fff,0 4px 0 #f0b93a,0 9px 16px rgba(224,138,0,.18)}
+.pill.stars .sti{width:36px;height:36px;display:block}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}}
+
 </style>
 </head>
 <body>
@@ -232,7 +244,7 @@ textarea{width:100%;font-size:16px;padding:10px;border:3px solid #cfd8d3;border-
 <div id="app"></div>
 <div id="toast"></div>
 <canvas id="fx"></canvas>
-<script src="gen.js?v=5"></script>
+<script src="gen.js?v=6"></script>
 <script>
 (function(){
 /* ===== 林克的解題冒險（應用題）— Brie 遊樂園第 4 個遊戲 ===== */
@@ -316,7 +328,8 @@ function fxLoop(){var c=$('#fx'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.
   if(FXP.length)requestAnimationFrame(fxLoop);else{fxOn=false;x.clearRect(0,0,c.width,c.height)}}
 function hubBtn(){try{if(localStorage.getItem('hub.on'))return '<a class="btn small hubb gray" href="/" aria-label="回到遊樂園選遊戲">🎡 選遊戲</a>'}catch(e){}return ''}
 function sndBtn(){return '<button class="btn small gray" data-a="sound" aria-label="音效">'+(D.sound===false?'🔇':'🔊')+'</button>'}
-function topbar(back,mid){return '<div class="top"><div class="l">'+(back?'<button class="btn small stone" data-a="home">🏕️ 回營地</button>':hubBtn()+sndBtn())+'</div>'+(mid||'')+'<div class="r"><div class="pill">⭐ '+(D.stars|0)+'</div></div></div>'}
+function starPill(){return '<div class="pill stars"><svg viewBox="0 0 64 64" class="sti" aria-hidden="true"><path d="M32 5l8.2 17 18.6 2.4-13.6 12.9 3.4 18.5L32 46.9 15.4 55.8l3.4-18.5L5.2 24.4 23.8 22z" fill="#ffc93c" stroke="#e59a00" stroke-width="3" stroke-linejoin="round"/><path d="M24 27l6-1.2" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".8"/></svg><b>'+(D.stars|0)+'</b></div>'}
+function topbar(back,mid){return '<div class="top"><div class="l">'+(back?'<button class="btn small stone" data-a="home">🏕️ 回營地</button>':hubBtn()+sndBtn())+'</div>'+(mid||'')+'<div class="r">'+starPill()+'</div></div>'}
 /* ---------- 原創小圖（SVG） ---------- */
 function sprite(cls){return '<svg class="sprite '+(cls||'')+'" viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="112" rx="30" ry="5" fill="rgba(40,80,40,.18)"/>'+
   '<path d="M60 34 C58 20 44 12 32 16 C40 22 46 30 58 36Z" fill="#6cc04a"/><path d="M62 34 C66 18 82 10 94 16 C84 22 76 30 64 36Z" fill="#8fd65e"/><path d="M60 40 V28" stroke="#4a9a32" stroke-width="4" stroke-linecap="round"/>'+
@@ -395,7 +408,7 @@ function evSpeak(u){var E=EV[u],U=QG.UNITS[u];return U.r+'。'+(uProg(u)>=1?'事
 function regionView(){var u=REG,E=EV[u],U=QG.UNITS[u];if(!E||!U){go('map');return}
   var lit=uProg(u)>=1,n=Math.min(10,(D.u[u]||{}).n|0),mini=evSeen(u)&&!EVOPEN;
   if(!evSeen(u)){D.ev[u]=fkDay();save()}
-  var h='<div class="top"><div class="l"><button class="btn small stone" data-a="map">🗺️ 回地圖</button></div><div class="r"><div class="pill">⭐ '+(D.stars|0)+'</div></div></div><div class="evh"><span class="evic">'+U.e+'</span><div><h2 style="margin:0">'+esc(U.r)+'</h2><div class="evsub">單元 '+u+'・'+esc(U.n)+'・試煉 '+n+' / 10'+(lit?'・🚩 點亮了':'')+'</div></div></div>';
+  var h='<div class="top"><div class="l"><button class="btn small stone" data-a="map">🗺️ 回地圖</button></div><div class="r">'+starPill()+'</div></div><div class="evh"><span class="evic">'+U.e+'</span><div><h2 style="margin:0">'+esc(U.r)+'</h2><div class="evsub">單元 '+u+'・'+esc(U.n)+'・試煉 '+n+' / 10'+(lit?'・🚩 點亮了':'')+'</div></div></div>';
   h+='<div class="evcard'+(lit?' done':'')+(mini?' mini':'')+'"><button class="spk evspk" data-a="evread" aria-label="唸給我聽">🔊</button>'+
     (lit?'<div class="evtag ok">✅ 事件解決了！</div><div class="evt">'+esc(E.ok)+'</div>'+(mini?'':'<div class="evold">（'+esc(E.t)+'）</div>')
         :'<div class="evtag">📜 村子發生的事</div><div class="evt">'+esc(E.t)+'</div>')+'</div>';
@@ -496,7 +509,7 @@ function problemHTML(){var P=S.P,s=curStep(),base=stepBase(s),i;
   if(P.kind==='riddle')return esc(P.ctx)+'<ol class="clues">'+P.clues.map(function(c,i){return '<li><b>'+(i+1)+'</b>'+esc(c.t)+'</li>'}).join('')+'</ol><span class="qs'+(S.si>0?' hl':'')+'">'+esc(P.qs)+'</span>';
   return esc(P.ctx)+'<span class="qs'+(S.si>0||base!=='ask'?' hl':'')+'">'+esc(P.qs)+'</span>'}
 function trialView(){var P=S.P,U=QG.UNITS[P.u]||{},mid='<div class="stam">'+stamina(G.i,G.i,G.q.length)+'試煉 '+(G.i+1)+' / '+G.q.length+'</div>';
-  var top='<div class="top"><div class="l"><button class="btn small stone" data-a="quit">✖ 離開</button></div>'+mid+'<div class="r"><div class="pill">⭐ '+(D.stars|0)+'</div></div></div>';
+  var top='<div class="top"><div class="l"><button class="btn small stone" data-a="quit">✖ 離開</button></div>'+mid+'<div class="r">'+starPill()+'</div></div>';
   var shrine='<div class="shrine"><div class="glow"></div><button class="spk" data-a="read" aria-label="唸題目">🔊</button><span class="ttag">'+(G.fix?'🪨 修補石板':'⚔️ '+esc(U.r||'')+'的試煉')+'</span><div class="ptext">'+problemHTML()+'</div>'+(isTwo(P)&&twoPre()&&P.pic!=='groups'?'':figHTML(curProb()))+'</div>';
   var chips='<div class="steps">'+P.steps.map(function(s,i){return '<span class="'+(i<S.si?'done':i===S.si?'on':'')+'">'+NUMS[i]+' '+slab(P,s)+'</span>'}).join('')+'</div>';
   app.innerHTML=top+'<div class="trial"><div>'+shrine+'</div><div>'+chips+'<div id="hint" class="hintb">'+hintHTML()+'</div><div id="sb" class="stepbox">'+stepHTML()+'</div><div id="scrw">'+(S.scr?scrHTML():'')+'</div></div></div>';
