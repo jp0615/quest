@@ -222,7 +222,7 @@ textarea{width:100%;font-size:16px;padding:10px;border:3px solid #cfd8d3;border-
 .tile .ic{position:relative}.badge{position:absolute;top:-6px;right:calc(50% - 46px);min-width:34px;height:34px;border-radius:17px;background:#ef4b5f;color:#fff;font-size:21px;line-height:34px;font-weight:800;border:3px solid #fff;padding:0 6px;font-style:normal}
 
 /* 單元 7 分組圖、較長的連加算式 */
-.fig svg text{font-family:"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",QuestRound,sans-serif}
+.fig svg text{font-family:QuestRound,"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif}
 .opt.eqo{word-break:break-word;line-height:1.25}
 
 /* ===== 質感統一：立體按鈕、星星徽章、柔光（繪本風配色不變） ===== */
@@ -247,6 +247,28 @@ emo-t.eit{display:inline;font-size:0;line-height:0;letter-spacing:0;color:transp
 .camp .campsv{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
 .camp .lbl{z-index:1;color:#5b4636;box-shadow:0 2px 0 rgba(91,70,54,.12)}
 .camp .emp{left:50%;right:auto;top:54px;bottom:auto;transform:translateX(-50%);background:rgba(255,255,255,.9);border-radius:999px;padding:6px 18px;font-size:18px;color:#5b4636;white-space:nowrap;box-shadow:0 3px 0 rgba(91,70,54,.12);z-index:1}
+
+/* ===== 單元 7～10 看圖題 ===== */
+.clocks{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:nowrap}
+.clocks svg{flex:0 1 auto;min-width:0;max-width:44%}
+.clocks.one svg{max-width:100%}
+.clocks .arr{font-size:34px;color:#1f8a80;font-weight:800}
+.opts.figs{grid-template-columns:repeat(3,1fr)}
+.opts.figs.n4{grid-template-columns:repeat(2,1fr)}
+.opts.figs .opt{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding:12px 6px}
+.opts.figs .opt svg{max-width:100%;height:auto}
+.fig svg text{pointer-events:none}
+.figleg{font-size:20px;font-weight:800;color:#2f3b35;margin-top:4px}
+.figleg i{display:inline-block;width:18px;height:18px;border:2px solid #4a3b2a;vertical-align:-3px;margin-right:6px}
+.ftable{display:inline-flex;flex-direction:column;gap:6px;min-width:260px;font-size:30px;font-weight:800;color:#2f3b35}
+.ftable>div{background:#fff;border:3px solid #bfe3dd;border-radius:14px;padding:4px 20px}
+.ftable>div.on{background:#fff6d6;border-color:#ffc23d}
+.ftable.rcp b{font-size:24px;color:#1f6f67}
+.ftable.rcp>div{display:flex;justify-content:space-between;gap:36px;font-size:26px}
+.btn.final small{display:block;font-size:18px}
+.trial.dense .clocks.one svg{width:240px}
+.trial.dense .opts.figs .opt svg{width:130px}
+@media (max-width:700px){.opts.figs .opt{font-size:24px}}
 
 </style>
 </head>
@@ -460,16 +482,99 @@ if(document.body)start();else document.addEventListener('DOMContentLoaded',start
 return {svgT:svgT,I:I,M:M,svg:svg,ic:ic,scan:scan,ani:ani,ball:{p:BALLP,s:BALLS},face:face,hl:hl,sp4:sp4,S:S,T:T,s:s,O:O}})();
 
 </script>
-<script src="gen.js?v=9"></script>
+<script src="gen.js?v=10"></script>
 <script>
 (function(){
+/* ---------- 單元 7～10 的看圖題插畫（全部手寫 SVG） ---------- */
+function ftx(x,y,s,sz,c,an){return '<text x="'+x+'" y="'+y+'" font-size="'+(sz||20)+'" fill="'+(c||'#3a3a30')+'" text-anchor="'+(an||'middle')+'" font-weight="800" font-family="QuestRound,sans-serif">'+esc(s)+'</text>'}
+function fsvg(w,h,body,label,max){return '<svg viewBox="0 0 '+w+' '+h+'" width="'+(max||Math.min(640,w))+'" role="img" aria-label="'+esc(label)+'">'+body+'</svg>'}
+function fpt(cx,cy,r,deg){var a=deg*Math.PI/180;return (cx+r*Math.sin(a)).toFixed(2)+' '+(cy-r*Math.cos(a)).toFixed(2)}
+/* 時鐘：短針（紅）＝時針，跟著分針慢慢移動；長針（藍）＝分針；60 個小格、12 個大格 */
+function clockSVG(c,w){var h=c.cap?274:240,s='',i,a,p1,p2;
+  s+='<circle cx="120" cy="120" r="116" fill="#fff" stroke="#7cc08a" stroke-width="7"/>';
+  if(c.sector)s+='<path d="M120 120 L120 12 A108 108 0 '+(c.sector>30?1:0)+' 1 '+fpt(120,120,108,c.sector*6)+' Z" fill="#ffe2a3"/>';
+  for(i=0;i<60;i++){a=i*6;var big=i%5===0;p1=fpt(120,120,big?97:103,a);p2=fpt(120,120,110,a);
+    s+='<path class="'+(big?'tk5':'tk1')+'" d="M'+p1+' L'+p2+'" stroke="'+(big?'#2f3b35':'#7b857f')+'" stroke-width="'+(big?3.6:1.4)+'" stroke-linecap="round"/>'}
+  for(i=1;i<=12;i++){p1=fpt(120,120,80,i*30).split(' ');s+=ftx(+p1[0],+p1[1]+8,String(i),23,'#1f2a25')}
+  if(c.q){s+='<circle cx="120" cy="120" r="44" fill="#fff6d6" stroke="#ffc23d" stroke-width="4"/>'+ftx(120,142,'？',62,'#c27400')}
+  else{var ha=((c.h%12)*30+c.m*.5),ma=c.m*6;
+    s+='<path class="hh" data-deg="'+ha+'" d="M'+fpt(120,120,12,ha+180)+' L'+fpt(120,120,54,ha)+'" stroke="#e0483c" stroke-width="10" stroke-linecap="round"/>';
+    s+='<path class="mh" data-deg="'+ma+'" d="M'+fpt(120,120,14,ma+180)+' L'+fpt(120,120,96,ma)+'" stroke="#2f6fd6" stroke-width="5.5" stroke-linecap="round"/>';
+    s+='<circle cx="120" cy="120" r="7" fill="#2f3b35"/>'}
+  if(c.cap)s+=ftx(120,266,c.cap,24,'#1f6f67');
+  return fsvg(240,h,s,c.q?'還不知道幾點的時鐘':'時鐘',w||240)}
+function clocksHTML(L){var one=L.length===1;return '<div class="clocks'+(one?' one':'')+'">'+L.map(function(c,i){return (i?'<span class="arr">➜</span>':'')+clockSVG(c,one?290:230)}).join('')+'</div>'}
+function digitalSVG(v){return fsvg(280,130,'<rect x="6" y="6" width="268" height="118" rx="22" fill="#5b6b63"/><rect x="22" y="22" width="236" height="86" rx="12" fill="#1d2622"/>'+
+  '<text x="140" y="90" font-size="68" text-anchor="middle" fill="#ff6b5e" style="font-family:monospace;font-weight:700;letter-spacing:4px">'+esc(v)+'</text>','數字鐘',280)}
+/* 生活物品：球（沒有平面）、盒子、罐子、三角柱、書 */
+function objSVG(k,w){var s='',O=' stroke="#4a3b2a" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"';
+  if(k==='basket')s='<circle cx="50" cy="46" r="36" fill="#f08a34"'+O+'/><path d="M14 46H86M50 10V82M24 20Q44 46 24 72M76 20Q56 46 76 72" fill="none"'+O+'/>';
+  else if(k==='melon')s='<ellipse cx="50" cy="47" rx="38" ry="34" fill="#4ea85a"'+O+'/><path d="M32 18Q18 47 32 76M50 14Q40 30 52 47Q62 64 50 80M68 18Q82 47 68 76" fill="none" stroke="#1f5c2c" stroke-width="5" stroke-linecap="round"/>';
+  else if(k==='marble')s='<circle cx="50" cy="50" r="28" fill="#62b6f0"'+O+'/><path d="M32 58Q50 34 70 46Q54 50 50 66Z" fill="#f6e36b"/><ellipse cx="40" cy="38" rx="8" ry="5" fill="#fff" opacity=".85"/>';
+  else if(k==='ball')s='<circle cx="50" cy="46" r="35" fill="#e8574a"'+O+'/><path d="M16 38Q50 62 84 38Q80 54 50 58Q22 56 16 38Z" fill="#fff"/><ellipse cx="36" cy="28" rx="9" ry="6" fill="#fff" opacity=".7"/>';
+  else if(k==='box')s='<path d="M18 34H66V80H18Z" fill="#e8b56a"'+O+'/><path d="M18 34L34 18H82L66 34Z" fill="#f6d191"'+O+'/><path d="M66 34L82 18V64L66 80Z" fill="#c89048"'+O+'/>';
+  else if(k==='can')s='<path d="M24 24V70C24 78 36 82 50 82S76 78 76 70V24" fill="#8ecbd8"'+O+'/><ellipse cx="50" cy="24" rx="26" ry="10" fill="#d4eef2"'+O+'/><path d="M24 40Q50 52 76 40M24 60Q50 72 76 60" fill="none"'+O+'/>';
+  else if(k==='prism')s='<path d="M14 76L38 30L62 76Z" fill="#ff8f7a"'+O+'/><path d="M38 30L66 16L90 62L62 76Z" fill="#e0654f"'+O+'/>';
+  else s='<path d="M18 26L62 14L84 58L40 72Z" fill="#7fa8f0"'+O+'/><path d="M40 72L84 58V68L40 83Z" fill="#fff"'+O+'/><path d="M18 26L40 72V83L18 37Z" fill="#4f74c0"'+O+'/><path d="M42 30L62 25" stroke="#fff" stroke-width="4" stroke-linecap="round"/>';
+  return fsvg(100,92,s,'物品圖',w||110)}
+function rectSVG(r){return fsvg(130,92,'<rect x="'+((130-r.w)/2)+'" y="'+(86-r.h)+'" width="'+r.w+'" height="'+r.h+'" rx="3" fill="'+r.c+'" stroke="#4a3b2a" stroke-width="2.6"/>','平面圖形',150)}
+function overlapSVG(f){var H=160,b=f.big,s=f.small;
+  return fsvg(260,H,'<rect x="30" y="'+(H-12-b.h)+'" width="'+b.w+'" height="'+b.h+'" fill="'+b.c+'" stroke="#4a3b2a" stroke-width="2.6"/><rect x="30" y="'+(H-12-s.h)+'" width="'+s.w+'" height="'+s.h+'" fill="'+s.c+'" stroke="#4a3b2a" stroke-width="2.6"/>','兩張疊在一起的紙',380)+
+    '<div class="figleg"><i style="background:'+b.c+'"></i>'+esc(b.n)+'紙　<i style="background:'+s.c+'"></i>'+esc(s.n)+'紙</div>'}
+function gridSVG(f){var u=32,n=f.shapes.length,cols=n*5+n+1,rows=5,W=cols*u+4,H=rows*u+4+32,s='',i,j;
+  for(i=0;i<cols;i++)for(j=0;j<rows;j++)s+='<rect x="'+(2+i*u)+'" y="'+(34+j*u)+'" width="'+u+'" height="'+u+'" fill="#fff" stroke="#b9c7c0" stroke-width="1.2"/>';
+  f.shapes.forEach(function(sh,k){var ox=1+k*6,ys=sh.cells.map(function(c){return c[1]}),xs=sh.cells.map(function(c){return c[0]});
+    var mnx=Math.min.apply(null,xs),mxx=Math.max.apply(null,xs),mny=Math.min.apply(null,ys),mxy=Math.max.apply(null,ys),dx=Math.floor((5-(mxx-mnx+1))/2)-mnx,dy=Math.floor((5-(mxy-mny+1))/2)-mny;
+    sh.cells.forEach(function(c){s+='<rect class="gc g'+k+'" x="'+(2+(ox+c[0]+dx)*u)+'" y="'+(34+(c[1]+dy)*u)+'" width="'+u+'" height="'+u+'" fill="'+sh.c+'" stroke="#3f5a4a" stroke-width="2"/>'});
+    s+=ftx(2+(ox+2.5)*u,25,sh.l+'圖',24,'#1f6f67')});
+  return fsvg(W,H,s,'方格圖',Math.min(660,n===1?260:n===2?460:660))}
+function mosaicSVG(f){var u=32,g=f.grid,rows=g.length+2,cols=g[0].length+2,s='',i,j;
+  for(j=0;j<rows;j++)for(i=0;i<cols;i++){var ch=(g[j-1]||'').charAt(i-1),col=ch&&ch!=='.'&&i>0?f.col[ch]:'';
+    s+='<rect'+(col?' class="mc m'+ch+'"':'')+' x="'+(2+i*u)+'" y="'+(2+j*u)+'" width="'+u+'" height="'+u+'" fill="'+(col||'#fff')+'" stroke="'+(col?'#6b5a48':'#cbd6d0')+'" stroke-width="'+(col?2:1.2)+'"/>'}
+  return fsvg(cols*u+4,rows*u+4,s,'彩色磁磚拼貼',300)}
+function unitszSVG(f){var s='',i;
+  for(i=0;i<f.a;i++)s+='<rect x="'+(30+(i%2)*44)+'" y="'+(36+Math.floor(i/2)*44)+'" width="44" height="44" fill="#ffd9a0" stroke="#8a5a20" stroke-width="2.4"/>';
+  for(i=0;i<f.b;i++)s+='<rect x="'+(230+(i%3)*24)+'" y="'+(36+Math.floor(i/3)*24)+'" width="24" height="24" fill="#bfe0ff" stroke="#2f5f8a" stroke-width="2.4"/>';
+  s+=ftx(74,24,'甲卡片（大方格）',19,'#1f6f67')+ftx(266,24,'乙卡片（小方格）',19,'#1f6f67');
+  return fsvg(360,36+Math.ceil(f.a/2)*44+10,s,'兩種大小不同的方格',420)}
+function brickSVG(f){var s='',i;
+  function L(x,y){return '<rect x="'+x+'" y="'+y+'" width="36" height="18" fill="#8ecbff" stroke="#24567f" stroke-width="2.2"/>'}
+  function Q(x,y){return '<rect x="'+x+'" y="'+y+'" width="36" height="36" fill="#ffd9a0" stroke="#8a5a20" stroke-width="2.2"/>'}
+  s+=L(110,8)+L(110,26)+ftx(172,34,'＝',28)+Q(198,8)+ftx(76,32,'長方形',17,'#24567f')+ftx(268,32,'正方形',17,'#8a5a20');
+  var y=64;s+=ftx(12,y+14,f.a+'的圖',19,'#1f6f67','start');
+  for(i=0;i<f.n;i++)s+=L(100+(i%6)*40,y+Math.floor(i/6)*22);
+  y+=Math.ceil(f.n/6)*22+18;s+=ftx(12,y+24,f.b+'的圖',19,'#1f6f67','start');
+  for(i=0;i<f.m;i++)s+=Q(100+(i%6)*40,y+Math.floor(i/6)*40);
+  return fsvg(360,y+Math.ceil(f.m/6)*40+6,s,'壁磚',440)}
+/* 幾×幾 比 幾×幾：一組一組排好，多出來的組用紅框框起來 */
+function diffSVG(f){var a=f.a,cols=a<=4?2:3,rows=Math.ceil(a/cols),bw=cols*14+8,bh=rows*14+8,gap=6,x0=78,W=x0+f.hi*(bw+gap)+6,s='',y=6;
+  [[f.A,f.less?f.lo:f.hi],[f.B,f.less?f.hi:f.lo]].forEach(function(r){var n=r[1],i,j;s+=ftx(36,y+bh/2+8,r[0],22,'#1f6f67');
+    for(i=0;i<n;i++){var x=x0+i*(bw+gap),ex=i>=f.lo;
+      s+='<rect class="'+(ex?'dg ex':'dg')+'" x="'+x+'" y="'+y+'" width="'+bw+'" height="'+bh+'" rx="8" fill="'+(ex?'#ffe9e4':'#fff8e8')+'" stroke="'+(ex?'#e0483c':'#d4a85a')+'" stroke-width="'+(ex?3:2.2)+'"'+(ex?' stroke-dasharray="6 4"':'')+'/>';
+      for(j=0;j<a;j++)s+='<circle cx="'+(x+11+(j%cols)*14)+'" cy="'+(y+11+Math.floor(j/cols)*14)+'" r="5" fill="'+(ex?'#e8705f':'#5aa86a')+'"/>'}
+    y+=bh+14});
+  return fsvg(W,y,s,'兩個算式一組一組排好比一比',Math.min(660,Math.max(360,W*1.15)))}
+function tableHTML(f){return '<div class="ftable">'+f.rows.map(function(r){return '<div'+(r[2]===null?' class="on"':'')+'>'+r[0]+' × '+r[1]+' = '+(r[2]===null?'？':r[2])+'</div>'}).join('')+'</div>'}
+function recipeHTML(f){return '<div class="ftable rcp"><b>'+esc(f.title)+'</b>'+f.rows.map(function(r){return '<div><span>'+esc(r[0])+'</span><span>'+r[1]+' '+esc(r[2])+'</span></div>'}).join('')+'</div>'}
+function sockP(x,y){return '<path class="sock" d="M'+(x+6)+' '+y+'h10v13q0 3-2 5l-5 5q-4 3-7 0t0-7l4-4z" fill="#b08ae8" stroke="#4a3b6b" stroke-width="1.8" stroke-linejoin="round"/><path d="M'+(x+6)+' '+(y+5)+'h10" stroke="#ffd35c" stroke-width="3"/>'}
+function socksSVG(f){var a=f.a,b=f.b,pc=a<=2?2:a<=4?2:a<=6?3:4,pr=Math.ceil(a/pc),cw=pc*22+14,ch=pr*27+12,cols=Math.min(b,5),rows=Math.ceil(b/cols),W=cols*(cw+8)+8,s='',i,j;
+  for(i=0;i<b;i++){var x=8+(i%cols)*(cw+8),y=6+Math.floor(i/cols)*(ch+8);s+='<rect x="'+x+'" y="'+y+'" width="'+cw+'" height="'+ch+'" rx="10" fill="#fff8e8" stroke="#d4a85a" stroke-width="2.2"/>';
+    for(j=0;j<a;j++)s+=sockP(x+7+(j%pc)*22,y+7+Math.floor(j/pc)*27)}
+  s+=ftx(W/2,rows*(ch+8)+30,'1 隻'+f.name+' '+a+' 隻腳，共 '+b+' 隻'+f.name,19,'#1f6f67');
+  return fsvg(Math.max(W,300),rows*(ch+8)+40,s,'襪子訂單',Math.min(600,Math.max(320,W)))}
+function fig2HTML(F){if(!F)return '';
+  if(F.t==='clock')return clocksHTML(F.list);if(F.t==='digital')return digitalSVG(F.v);if(F.t==='obj')return objSVG(F.v,190);
+  if(F.t==='overlap')return overlapSVG(F);if(F.t==='grid')return gridSVG(F);if(F.t==='mosaic')return mosaicSVG(F);if(F.t==='unitsize')return unitszSVG(F);
+  if(F.t==='brick')return brickSVG(F);if(F.t==='diff')return diffSVG(F);if(F.t==='table')return tableHTML(F);if(F.t==='recipe')return recipeHTML(F);if(F.t==='socks')return socksSVG(F);return ''}
+/* 選項裡的小圖（時鐘、物品、圖形） */
+function optFig(o){return o.clock?clockSVG(o.clock,200):o.obj?objSVG(o.obj,120):o.rect?rectSVG(o.rect):''}
 /* ===== 林克的解題冒險（應用題）— Brie 遊樂園第 4 個遊戲 ===== */
 var KEY='questApp.v1',app=document.getElementById('app'),view='home',G=null,S=null;
 function $(s){return document.querySelector(s)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function rnd(n){return Math.floor(Math.random()*n)}
 function now(){return Date.now()}
-function blank(){return {v:1,stars:0,stv:1,shop:{o:{},p:{}},fx:{},units:[1,2,3,4,5,6,7],sound:true,chk:true,u:{},st:{},trap:0,giv:0,mid1:0,hist:[],seen:0,ev:{},tk:{},ua6:0,ua7:0}}
+function blank(){return {v:1,stars:0,stv:1,shop:{o:{},p:{}},fx:{},units:[1,2,3,4,5,6,7,8,9,10],sound:true,chk:true,u:{},st:{},trap:0,giv:0,mid1:0,hist:[],seen:0,ev:{},tk:{},ua6:0,ua7:0,ua8:0}}
 var D=blank();
 function load(){var b=blank(),o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   if(o&&typeof o==='object')for(var k in b)if(o[k]!==undefined)b[k]=o[k];
@@ -477,6 +582,7 @@ function load(){var b=blank(),o=null;try{o=JSON.parse(localStorage.getItem(KEY))
   b.units=b.units.filter(function(u){return QG.READY.indexOf(+u)>=0}).map(Number);if(!b.units.length)b.units=[1,2,3,4,5];
   if(!b.ua6){if(b.units.indexOf(6)<0)b.units.push(6);b.ua6=1}  /* 單元 6 剛開放：舊紀錄只加一次，之後家長取消勾選就照家長的 */
   if(!b.ua7){if(b.units.indexOf(7)<0)b.units.push(7);b.ua7=1}  /* 單元 7 剛開放：同樣只加一次 */
+  if(!b.ua8){[8,9,10].forEach(function(u){if(b.units.indexOf(u)<0)b.units.push(u)});b.ua8=1}  /* 單元 8～10 剛開放：同樣只加一次 */
   if(!b.u||typeof b.u!=='object')b.u={};if(!b.st||typeof b.st!=='object')b.st={};if(!Array.isArray(b.hist))b.hist=[];
   if(!b.ev||typeof b.ev!=='object'||Array.isArray(b.ev))b.ev={};if(!b.tk||typeof b.tk!=='object'||Array.isArray(b.tk))b.tk={};D=b}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast('儲存失敗，請檢查儲存空間')}}
@@ -611,7 +717,7 @@ function groupsSVG(P){var v=P.v||{},g=+v.g||0,n=+v.n||0,em=P.em||v.em||'⭐';if(
     for(j=0;j<n;j++){var ix=j%colN,iy=Math.floor(j/colN);h+='<text x="'+(x+pad+ix*isz+isz/2)+'" y="'+(y+pad+iy*isz+isz-1)+'" font-size="'+isz+'" text-anchor="middle">'+em+'</text>'}}
   if(cap)h+='<text x="'+(W/2)+'" y="'+(H-8)+'" font-size="18" font-weight="800" text-anchor="middle" fill="#1f6f67" font-family="QuestRound,sans-serif">'+esc(cap)+'</text>';
   return EICO.svgT('<svg viewBox="0 0 '+W+' '+H+'" width="'+Math.min(640,Math.max(240,W))+'" aria-label="分組圖">'+h+'</svg>')}
-function figHTML(P){var s='';if(P.pic==='cups'&&P.id!=='cupb')s=cupsSVG(P);else if(P.pic==='coins')s=coinsSVG(P);else if(P.id==='pv')s=pvSVG(P);else if(P.pic==='groups')s=groupsSVG(P);else if(P.bar)s=barSVG(P);
+function figHTML(P){var s='';if(P.fig)s=fig2HTML(P.fig);else if(P.pic==='cups'&&P.id!=='cupb')s=cupsSVG(P);else if(P.pic==='coins')s=coinsSVG(P);else if(P.id==='pv')s=pvSVG(P);else if(P.pic==='groups')s=groupsSVG(P);else if(P.bar)s=barSVG(P);
   return s?'<div class="fig">'+s+'</div>':''}
 /* ---------- 村子事件＋解題要點：每個地區一則（原創小故事），進地區先看；每天第一次看完整版，之後收起來 ---------- */
 var EV={1:{t:'海拉魯平原的克洛格把寶箱的密碼弄丟了，只記得有幾個百、幾個十、幾個一！幫林克把數字找回來。',ok:'寶箱的密碼找回來了，克洛格開心地搖著葉子！',tips:['先找問句','幾個百、幾個十、幾個一','比大小，先比百位']},
@@ -620,7 +726,10 @@ var EV={1:{t:'海拉魯平原的克洛格把寶箱的密碼弄丟了，只記得
  4:{t:'哈特諾村要辦市集，村長的清單卻被波克布林弄亂了！幫村長把每一筆數字理清楚。',ok:'市集順利開張，大家都來買東西了！',tips:['先找問句','驗算的數不是答案','答案要寫單位']},
  6:{t:'利特族的郵差要把信送到各個村子，一路上一下收到、一下送出，包包裡的東西算不清楚了！幫他一步一步算出來。',ok:'每一封信都送到了，利特族開心地飛上天！',tips:['先找問句','先算第一步，再算第二步','第一步的答案還不是最後的答案']},
  5:{t:'卓拉領地的水池快要乾了，大家要用杯子把水倒回去！幫卓拉族比一比誰裝得多。',ok:'水池又裝滿了，卓拉族游得好開心！',tips:['同樣的杯子才能比','杯數越多，水越多','答案要寫單位「杯」']},
- 7:{t:'格魯德小鎮的市集要開張了，攤位上的東西都是一組一組的，大家分不清楚「幾的幾倍」！幫林克把每一組數清楚。',ok:'市集的東西都數清楚了，格魯德族開心地跳起舞來！',tips:['先找問句','一樣多的幾組，可以用「幾的幾倍」','不要加錯單位（要數的是什麼，不要數成組數）']}};
+ 7:{t:'格魯德小鎮的市集要開張了，攤位上的東西都是一組一組的，大家分不清楚「幾的幾倍」！幫林克把每一組數清楚。',ok:'市集的東西都數清楚了，格魯德族開心地跳起舞來！',tips:['先找問句','一樣多的幾組，可以用「幾的幾倍」','不要加錯單位（要數的是什麼，不要數成組數）']},
+ 8:{t:'海布拉雪山的鐘樓結冰了，大家都不知道現在幾點！幫林克把時鐘上的時間讀回來。',ok:'鐘樓又噹噹響了，村民準時吃到熱呼呼的晚餐！',tips:['短針看幾時，長針看幾分','1 大格是 5 分鐘','經過幾小時：看短針走了幾大格']},
+ 9:{t:'費羅尼雨林的蜘蛛小姐開了襪子鋪，小動物的訂單多到算不完！幫她算算要織幾隻襪子。',ok:'每隻小動物都穿上新襪子，雨林裡好熱鬧！',tips:['先找一組有幾個、有幾組','算式寫「一組有幾個」×「有幾組」','多 1 組，就多加 1 個幾']},
+ 10:{t:'拉聶爾山的石板地被龍捲風吹亂了，村民想知道哪一塊石板比較大！幫他們比一比。',ok:'石板地鋪好了，大家開心地在上面野餐！',tips:['平平的面叫作平面','可以疊起來、對齊來比','格子一樣大，才能數格子來比']}};
 var REG=0,EVOPEN=false;
 function evSeen(u){return D.ev&&D.ev[u]===fkDay()}
 function evSpeak(u){var E=EV[u],U=QG.UNITS[u];return U.r+'。'+(uProg(u)>=1?'事件解決了！'+E.ok:E.t)+'解題要點：'+E.tips.join('。')+'。'}
@@ -645,7 +754,7 @@ function heartsN(){var n=0;QG.READY.forEach(function(u){if(uProg(u)>=1)n++});ret
 function litN(){var n=0;QG.READY.forEach(function(u){if(uProg(u)>0)n++});return n}
 function mapSVG(){var h='<svg viewBox="0 0 1040 680" aria-label="冒險地圖"><defs><radialGradient id="sea" cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="#b9e6f7"/><stop offset="1" stop-color="#8fcdea"/></radialGradient></defs><g pointer-events="none"><rect width="1040" height="680" fill="url(#sea)"/>';
   h+='<path d="'+blob(520,345,470,1.3)+'" fill="#f3e6bf"/><path d="'+blob(520,345,450,1.3)+'" fill="#cfe9a8"/>';
-  var path=[1,2,4,5,3,1,6,7];h+='<path d="M'+path.map(function(u){return MAPR[u][0]+' '+MAPR[u][1]}).join(' L')+'" fill="none" stroke="#b08a5a" stroke-width="5" stroke-dasharray="2 14" stroke-linecap="round" opacity=".7"/></g>';
+  var path=[1,2,4,5,3,1,6,7,8,9,10];h+='<path d="M'+path.map(function(u){return MAPR[u][0]+' '+MAPR[u][1]}).join(' L')+'" fill="none" stroke="#b08a5a" stroke-width="5" stroke-dasharray="2 14" stroke-linecap="round" opacity=".7"/></g>';
   Object.keys(MAPR).forEach(function(k){var u=+k,m=MAPR[u],U=QG.UNITS[u],soon=!!U.soon,p=soon?0:uProg(u),n=soon?0:Math.min(10,(D.u[u]||{}).n|0);
     h+=(soon?'<g>':'<g class="reg" data-a="region" data-u="'+u+'" role="button" aria-label="'+esc(U.r)+'">')+'<path d="'+blob(m[0],m[1],m[2],u*1.7)+'" fill="'+m[3]+'" stroke="#fff" stroke-width="5" opacity="'+(soon?.55:1)+'"/>';
     h+='<text x="'+m[0]+'" y="'+(m[1]-8)+'" font-size="'+(soon?40:54)+'" text-anchor="middle" opacity="'+(soon?.5:1)+'">'+U.e+'</text>';
@@ -705,7 +814,7 @@ function home(){var due=fxDue().length,L=LETTERS[(new Date().getDate()+(D.seen|0
   app.innerHTML=h}
 function mapView(){var h=topbar(true)+'<h2>🗺️ 冒險地圖</h2><div class="mid" style="margin-bottom:10px">點一個地區，看看村子發生什麼事！完成 10 個試煉，迷霧就會散開，還會得到一顆 ❤️</div><div class="mapw">'+mapSVG()+'</div><div class="mapleg">';
   QG.READY.forEach(function(u){var U=QG.UNITS[u],n=(D.u[u]||{}).n|0,on=D.units.indexOf(u)>=0;h+='<div class="legi" data-a="region" data-u="'+u+'">'+U.e+' <b>'+U.r+'</b>・'+U.n+(on?'':'（家長設定沒有選）')+'<div class="bar"><i style="width:'+Math.round(uProg(u)*100)+'%"></i></div><small style="color:#5c6b62">完成 '+n+' 個試煉'+(n>=10?' 🚩':'')+'</small></div>'});
-  app.innerHTML=h+'<div style="grid-column:span 2;color:#7d8a93">☁️ 海布拉地區、費羅尼地區⋯還在迷霧裡，以後學到新的單元就會開放！</div></div><button class="btn" style="margin-top:14px" data-a="start">⚔️ 去挑戰試煉</button>'}
+  app.innerHTML=h+'</div><button class="btn gold final" style="margin-top:14px" data-a="start" data-u="final">🏆 期末總複習<small>單元 7～10 綜合挑戰・5 個試煉</small></button><button class="btn" style="margin-top:14px" data-a="start">⚔️ 去挑戰試煉</button>'}
 var SHASK=null;
 function shopView(){var bal=shBal(),h=topbar(true)+'<h2>🛍️ 星星商店</h2><div class="shbal">可以用 ⭐ <b>'+bal+'</b> 顆<small>總共拿過 ⭐ '+(D.stars|0)+' 顆</small></div>'+
   '<div class="mid" style="margin:8px 0">每個試煉「一次就做對」拿 ⭐ 1 顆，5 個全部一次就對再多 ⭐ 3 顆。<br>買到的冒險用品會放在首頁的 🏕️ 林克的營地，買一次就一直都在！</div><div class="shgrid">';
@@ -717,17 +826,17 @@ function shopView(){var bal=shBal(),h=topbar(true)+'<h2>🛍️ 星星商店</h2
   app.innerHTML=h+'</div><button class="btn stone" style="margin-top:16px" data-a="home">🏕️ 回營地看看</button>'}
 /* ---------- 試煉 ---------- */
 var SL2={ask:'問什麼',extra:'用不到的數',eq:'第一步',calc:'計算',eq2:'第二步',calc2:'計算',bing2:'併式',ans2:'寫答案'};
-function slab(P,s){return (P.two&&P.parts&&SL2[s])||SL[s]}
-var SL={ask:'問什麼',eq:'列算式',calc:'計算',check:'驗算',ans:'寫答案',pick:'找線索',extra:'用不到的數',spot:'哪裡錯了',qpick:'選問句',bei:'幾的幾倍',ask2:'再問什麼',eq2:'再列式',calc2:'再計算',ans2:'再寫答案'},NUMS='①②③④⑤⑥⑦⑧';
-function startRound(reg){var avoid={};for(var k in D.fx)avoid[k]=1;reg=+reg||0;if(!QG.UNITS[reg]||QG.READY.indexOf(reg)<0)reg=0;var q=QG.round(reg?[reg]:D.units,5,avoid);
+function slab(P,s){var i=P.labels?P.steps.indexOf(s):-1;return (i>=0&&P.labels[i])||(P.two&&P.parts&&SL2[s])||SL[s]}
+var SL={ask:'問什麼',eq:'列算式',calc:'計算',check:'驗算',ans:'寫答案',pick:'找線索',extra:'用不到的數',spot:'哪裡錯了',qpick:'選問句',bei:'幾的幾倍',which:'比一比',ask2:'再問什麼',eq2:'再列式',calc2:'再計算',ans2:'再寫答案'},NUMS='①②③④⑤⑥⑦⑧';
+function startRound(reg){var avoid={};for(var k in D.fx)avoid[k]=1;var fin=reg==='final';reg=+reg||0;if(!QG.UNITS[reg]||QG.READY.indexOf(reg)<0)reg=0;var q=QG.round(fin?[7,8,9,10]:reg?[reg]:D.units,5,avoid);
   q.forEach(function(P){if(P.check&&D.chk===false&&String(P.id).indexOf('chk')!==0){P.check=null;P.steps=P.steps.filter(function(s){return s!=='check'})}});
-  G={q:q,i:0,fix:false,first:0,st:0,done:[],fixed:0,better:0,reg:reg};D.seen=(D.seen|0)+1;save();newTrial();go('trial')}
+  G={q:q,i:0,fix:false,first:0,st:0,done:[],fixed:0,better:0,reg:fin?'final':reg};D.seen=(D.seen|0)+1;save();newTrial();go('trial')}
 function isTwo(P){return !!(P&&P.two&&P.parts)}
 function twoPre(){return S.P.steps.indexOf('eq')>S.si}
 function startFix(){var ks=fxDue().slice(0,5);if(!ks.length){toast(Object.keys(D.fx).length?'石板今天已經修過了，明天再來喔！':'目前沒有裂開的石板 👍');return}
   G={q:ks.map(function(k){var P=JSON.parse(JSON.stringify(D.fx[k].q));P.key=k;return P}),i:0,fix:true,first:0,st:0,done:[],fixed:0,better:0};
-  G.q.forEach(function(P){if(P.ask)P.ask.opts=shuffle(P.ask.opts);if(P.eq)P.eq.opts=shuffle(P.eq.opts);if(P.ans&&P.ans.opts)P.ans.opts=shuffle(P.ans.opts);
-    if(P.extra)P.extra.opts=shuffle(P.extra.opts);if(P.err)P.err.opts=shuffle(P.err.opts);if(P.qpick)P.qpick.opts=shuffle(P.qpick.opts);if(P.bing)P.bing.opts=shuffle(P.bing.opts);if(P.bei)P.bei.opts=shuffle(P.bei.opts);
+  G.q.forEach(function(P){if(P.ask)P.ask.opts=shuffle(P.ask.opts);if(P.eq)P.eq.opts=shuffle(P.eq.opts);if(P.ans&&P.ans.opts&&!P.ans.opts.some(function(o){return o.clock||o.rect}))P.ans.opts=shuffle(P.ans.opts);
+    if(P.extra)P.extra.opts=shuffle(P.extra.opts);if(P.err)P.err.opts=shuffle(P.err.opts);if(P.qpick)P.qpick.opts=shuffle(P.qpick.opts);if(P.which)P.which.opts=shuffle(P.which.opts);if(P.bing)P.bing.opts=shuffle(P.bing.opts);if(P.bei)P.bei.opts=shuffle(P.bei.opts);
     if(P.parts)P.parts.forEach(function(x){if(x.ask)x.ask.opts=shuffle(x.ask.opts);if(x.eq)x.eq.opts=shuffle(x.eq.opts);if(x.choice)x.choice.opts=shuffle(x.choice.opts)})});newTrial();go('trial')}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=rnd(i+1),t=a[i];a[i]=a[j];a[j]=t}return a}
 function newTrial(){S={P:G.q[G.i],si:0,tries:0,miss:false,eq:null,val:'',firsts:{},cross:{},checked:false,hint:'',hk:'',okI:{},noI:{},lock:false,scr:false,xsel:{}}}
@@ -735,12 +844,12 @@ function curStep(){return S.P.steps[S.si]}
 function stepBase(s){return String(s||'').replace(/2$/,'')}
 function storyPart(){return /2$/.test(curStep())?1:0}
 function curProb(){var P=S.P,i,p,o,k;
-  if(isTwo(P)){i=storyPart();p=P.parts[i];o={};for(k in P)o[k]=P[k];['ans','eq','canon','eff','kind','unk','v','lab','bar','why','sq','unit'].forEach(function(k){if(p[k]!==undefined)o[k]=p[k]});
+  if(isTwo(P)){i=storyPart();p=P.parts[i];o={};for(k in P)o[k]=P[k];['ans','eq','canon','eff','kind','unk','v','lab','bar','why','sq','unit','trapv','first','ansPre'].forEach(function(k){if(p[k]!==undefined)o[k]=p[k]});
     o.why={};for(k in P.why)o.why[k]=P.why[k];for(k in p.why)o.why[k]=p.why[k];o.nums=P.nums;o.qs=P.qs;o.ansQ=P.qs;o.mid=P.mid;o.ans=i?P.ans:p.ans;
     if(!i&&stepBase(curStep())==='ans'){o.qs=p.qs||p.sq||P.qs;o.ansQ=p.ansQ||p.sq||p.qs||P.qs}return o}if(P.think==='story'&&P.parts){i=storyPart();p=P.parts[i];o={};for(k in P)o[k]=P[k];for(k in p)if(p[k]!==undefined&&k!=='choice')o[k]=p[k];if(p.choice){o.ans=p.choice;o.ansV=p.ansV}if(i)o.mid=P.parts[0].ans;o.qs=p.qs;o.ansQ=p.ansQ||p.qs;return o}return P}
 function problemHTML(){var P=S.P,s=curStep(),base=stepBase(s),i;
-  if(isTwo(P)){i=storyPart();var h2=esc(P.ctx)+'<span class="qs'+(S.si>0?' hl':'')+'">'+esc(P.qs)+'</span>';
-    if(!twoPre()){h2+='<div class="qpart '+(i?'done':'on')+'">🪜 第一步：'+esc(P.parts[0].sq)+(i?'　✔ '+P.mid+(P.unit?' '+esc(P.unit):''):'')+'</div>';if(i)h2+='<div class="qpart on">🪜 第二步：'+esc(P.parts[1].sq)+'</div>'}
+  if(isTwo(P)){i=storyPart();var wh=base==='which';if(wh)i=1;var h2=esc(P.ctx)+'<span class="qs'+(S.si>0?' hl':'')+'">'+esc(P.qs)+'</span>';
+    if(!twoPre()){h2+='<div class="qpart '+(i?'done':'on')+'">🪜 第一步：'+esc(P.parts[0].sq)+(i?'　✔ '+P.mid+(P.unit?' '+esc(P.unit):''):'')+'</div>';if(i)h2+='<div class="qpart '+(wh?'done':'on')+'">🪜 第二步：'+esc(P.parts[1].sq)+(wh?'　✔ '+P.parts[1].ans+(P.unit?' '+esc(P.unit):''):'')+'</div>'}
     return h2}
   if(P.think==='err'&&P.err)return esc(P.ctx)+'<span class="qs hl">'+esc(P.qs)+'</span><div class="slate"><div class="slh">林克的石板</div>'+P.err.lines.map(function(l){return '<div>'+esc(l)+'</div>'}).join('')+'</div>';
   if(P.think==='qpick')return esc(P.ctx)+(base!=='qpick'?'<span class="qs hl">'+esc(P.qs)+'</span>':'')+(P.canon?'<div class="eqshow">石板上的算式：'+esc(P.canon)+'</div>':'');
@@ -770,8 +879,9 @@ function stepHTML(){var P=curProb(),s0=curStep(),s=stepBase(s0),h='';
     h='<div class="sq">算算看，□ 是多少？</div><div class="eqline">'+line+'</div>'+padHTML()+(S.eq&&S.eq.op!=='×'?'<div class="tool"><button class="btn small purple" data-a="scr">📝 '+(S.scr?'收起草稿紙':'草稿紙（直式）')+'</button></div>':'')}
   else if(s==='check'){var c=P.check;h='<div class="sq">🔍 驗算：把答案放回去算算看<small>算出來要和題目裡的 '+c.cmp+' 一樣，答案才是對的</small></div><div class="eqline">'+c.x+' '+(c.op==='+'?'+':QG.MI)+' '+c.y+' = '+ib()+'</div>'+padHTML()}
   else if(s==='ans'){var ch=P.ans&&P.ans.type==='choice'?P.ans:null;
-    if(ch){h='<div class="ansq">題目問：<b>'+esc(P.qs)+'</b></div><div class="sq">答：（　？　）'+esc(ch.post||'')+'</div><div class="opts" style="grid-template-columns:1fr 1fr">'+
-      ch.opts.map(function(o,i){return '<button class="opt'+(S.okI[i]?' ok':S.noI[i]?' no':S.show===i?' show':'')+'" data-a="opt" data-i="'+i+'">'+esc(o.t)+'</button>'}).join('')+'</div>'}
+    if(ch){var pics=ch.opts.some(function(o){return o.clock||o.obj||o.rect});
+      h='<div class="ansq">題目問：<b>'+esc(P.qs)+'</b></div><div class="sq">答：（　？　）'+esc(ch.post||'')+'</div><div class="opts'+(pics?' figs n'+ch.opts.length:'')+'"'+(pics?'':' style="grid-template-columns:'+(ch.opts.length===2||ch.opts.length===4?'1fr 1fr':'1fr')+'"')+'>'+
+      ch.opts.map(function(o,i){return '<button class="opt'+(S.okI[i]?' ok':S.noI[i]?' no':S.show===i?' show':'')+'" data-a="opt" data-i="'+i+'">'+(pics?optFig(o):'')+'<span>'+esc(o.t)+'</span></button>'}).join('')+'</div>'}
     else h='<div class="ansq">題目問：<b>'+esc(P.ansQ||P.qs)+'</b></div><div class="ansline">'+esc(P.ansPre||'答：')+'（ '+ib()+' ）'+esc(P.unit||'')+'</div>'+padHTML()}
   else if(s==='pick'){h='<div class="sq">哪一個數符合全部的線索？<small>點一下你找到的數</small></div><div class="tiles2">'+P.cand.map(function(m){return '<button class="ntile'+(S.cross[m]?' x':'')+(S.done&&m===P.ans?' ok':'')+'" data-a="tile" data-n="'+m+'">'+m+'</button>'}).join('')+'</div>'}
   else if(s==='extra'){h='<div class="sq">哪個數字這題用不到？<small>先看最後的問題，再點用不到的數字，點好按「選好了」'+(S.P.extra.need>1?'（這題有 '+S.P.extra.need+' 個）':'')+'</small></div><div class="xchips">'+
@@ -783,6 +893,8 @@ function stepHTML(){var P=curProb(),s0=curStep(),s=stepBase(s0),h='';
     S.P.bing.opts.map(function(o,i){return '<button class="opt eqo'+(S.okI[i]?' ok':S.noI[i]?' no':S.show===i?' show':'')+'" data-a="opt" data-i="'+i+'">'+esc(o.t)+'</button>'}).join('')+'</div>'}
   else if(s==='qpick'){h='<div class="sq">哪一句才是這題要問的？<small>先看石板上的算式和線段圖</small></div><div class="opts">'+
     S.P.qpick.opts.map(function(o,i){return '<button class="opt'+(S.okI[i]?' ok':S.noI[i]?' no':S.show===i?' show':'')+'" data-a="opt" data-i="'+i+'">'+esc(o.t)+'？</button>'}).join('')+'</div>'}
+  else if(s==='which'){h='<div class="sq">'+esc(P.which.q)+'</div><div class="opts">'+
+    S.P.which.opts.map(function(o,i){return '<button class="opt'+(S.okI[i]?' ok':S.noI[i]?' no':S.show===i?' show':'')+'" data-a="opt" data-i="'+i+'">'+esc(o.t)+'</button>'}).join('')+'</div>'}
   else if(s==='bei'){h='<div class="sq">有幾個，是幾的幾倍？<small>先看一組有幾個、有幾組</small></div><div class="opts">'+
     S.P.bei.opts.map(function(o,i){return '<button class="opt'+(S.okI[i]?' ok':S.noI[i]?' no':S.show===i?' show':'')+'" data-a="opt" data-i="'+i+'">'+esc(o.t)+'</button>'}).join('')+'</div>'}
   return h}
@@ -796,7 +908,7 @@ function nextStep(delay){S.lock=true;setTimeout(function(){if(view!=='trial'||!S
 function onOpt(i){if(S.lock)return;var P=curProb(),s0=curStep(),s=stepBase(s0),o,ok,opts,why,first;
   if(s==='ask'){opts=P.ask.opts;o=opts[i];ok=o.ok}else if(s==='eq'){opts=P.eq.opts;o=opts[i];ok=o.ok}
   else if(s==='ans'){opts=(P.ans&&P.ans.opts)||[];o=opts[i];ok=o&&o.ok}else if(s==='spot'){opts=S.P.err.opts;o=opts[i];ok=o.ok}
-  else if(s==='qpick'){opts=S.P.qpick.opts;o=opts[i];ok=o.ok}else if(s==='bing'){opts=S.P.bing.opts;o=opts[i];ok=o.ok}else if(s==='bei'){opts=S.P.bei.opts;o=opts[i];ok=o.ok}else return;
+  else if(s==='qpick'){opts=S.P.qpick.opts;o=opts[i];ok=o.ok}else if(s==='bing'){opts=S.P.bing.opts;o=opts[i];ok=o.ok}else if(s==='bei'){opts=S.P.bei.opts;o=opts[i];ok=o.ok}else if(s==='which'){opts=S.P.which.opts;o=opts[i];ok=o.ok}else return;
   if(S.noI[i]||!o)return;
   if(ok){rec(s0,true);S.okI[i]=1;sndOk();
     if(s==='eq'){S.eq=(o&&o.op&&('x' in o))?o:null;setHint(o.op==='×'&&o.canon&&S.P.bm?'✨ 對！'+o.x+' 是被乘數，'+o.y+' 是乘數。':o.alt&&o.op==='×'?'✨ 這樣想也可以！'+esc(o.s)+' 和另一個算式的答案一樣。':o.canon?'✨ 對！就用這個算式。':'✨ 這樣想也可以！'+esc(o.s||o.t||'')+' 也是對的算式。','')}
@@ -808,9 +920,9 @@ function onOpt(i){if(S.lock)return;var P=curProb(),s0=curStep(),s=stepBase(s0),o
     else setHint('✨ 答對了！','');
     stepAgain();nextStep(s==='eq'?1100:800);return}
   S.noI[i]=1;
-  why=s==='ask'?P.why.ask:s==='eq'?P.why.eq:s==='bing'?S.P.why.bing:s==='spot'?S.P.why.spot:s==='qpick'?S.P.why.qpick:s==='bei'?(S.P.why.bei||P.why.bei): (P.why.ans||'再看一次題目的數字。');
+  why=s==='ask'?P.why.ask:s==='eq'?P.why.eq:s==='bing'?S.P.why.bing:s==='spot'?S.P.why.spot:s==='qpick'?S.P.why.qpick:s==='bei'?(S.P.why.bei||P.why.bei):s==='which'?S.P.which.why:(P.why.ans||'再看一次題目的數字。');
   first=s==='ask'?(s0==='ask2'?'這一題問的不一樣喔。再讀一次第二問：「'+esc(P.qs)+'」':'再讀一次題目最後一句：「'+esc(P.qs)+'」'):
-    s==='eq'?(P.sq?'先看這一步要找什麼：「'+esc(P.sq)+'」。是合起來，還是拿掉？看看線段圖的 ？ 在哪裡。':'想一想：要找的是合起來的、剩下的，還是相差的？看看線段圖的 ？ 在哪裡。'):
+    s==='which'?'再比一比上面數出來的結果喔！':s==='ans'&&P.first?P.first:s==='eq'&&o.rev?'答案雖然一樣大，可是算式要先寫「一組有幾個」，再乘「有幾組」喔！':s==='eq'&&!P.sq&&P.eff&&P.eff.op==='×'?'先找「一組有幾個」，再找「有幾組」。':s==='eq'?(P.sq?'先看這一步要找什麼：「'+esc(P.sq)+'」。是合起來，還是拿掉？看看線段圖的 ？ 在哪裡。':'想一想：要找的是合起來的、剩下的，還是相差的？看看線段圖的 ？ 在哪裡。'):
     s==='spot'?'再看看林克的石板，特別注意他最後寫的「答」。':
     s==='bing'?'看看上面的兩步：第一步是加還是減？第二步呢？':
     s==='qpick'?(S.P.two?'石板上的算式有三個數，是算到最後的答案。選跟它一樣意思的問句。':'想一想：石板上的算式是合起來，還是拿掉？選跟它一樣意思的問句。'):s==='bei'?'先想：一組有幾個？有幾組？「A 的 B 倍」就是 B 個 A。':'再比一比題目裡的數字喔！';
@@ -828,8 +940,10 @@ function submit(){var P=curProb(),s=stepBase(curStep()),v=S.val;if(v===''){toast
   if(s==='ans'){var kd=QG.ansKind(P,v,S.checked);if(kd==='ok'){rec(curStep(),true);sndOk();if(b)b.className='inbox ok';nextStep(700);return}
     bad();if(kd==='check')D.trap=(D.trap|0)+1;if(kd==='given')D.giv=(D.giv|0)+1;if(kd==='mid'&&P.two)D.mid1=(D.mid1|0)+1;
     S.tries++;S.miss=true;rec(curStep(),false);sndNo();
-    var t=QG.ansHint(P,kd);if(S.tries>=2)t+='<br>💡 上面算出來的答案是 <b>'+P.ans+'</b> 喔！';
-    setHint((kd==='check'||kd==='given'||kd==='mid'||kd==='junk'?'🤔 ':'')+esc(t).replace('&lt;br&gt;','<br>').replace(/&lt;(\/?)b&gt;/g,'<$1b>'),S.tries>=2?'':'warn');return}}
+    var t=QG.ansHint(P,kd,v),calc=S.P.steps.some(function(x){return /^calc/.test(x)});
+    if(!calc&&P.why&&P.why.ans){if(kd==='no'&&S.tries===1&&P.first)t=P.first;if(S.tries>=2)t+='<br>💡 '+P.why.ans;if(S.tries>=3)t+='<br>答案是 <b>'+P.ans+'</b>，輸入看看。'}
+    else if(S.tries>=2)t+='<br>💡 '+(calc?'上面算出來的答案':'答案')+'是 <b>'+P.ans+'</b> 喔！';
+    setHint((kd==='check'||kd==='given'||kd==='mid'||kd==='junk'||kd==='trap'?'🤔 ':'')+esc(t).replace('&lt;br&gt;','<br>').replace(/&lt;(\/?)b&gt;/g,'<$1b>'),S.tries>=2?'':'warn');return}}
 function onXchip(i){if(S.lock)return;S.xsel[i]=!S.xsel[i];sndTap();stepAgain()}
 function onXgo(){if(S.lock)return;var opts=S.P.extra.opts,ok=opts.every(function(o,i){return !!S.xsel[i]===!!o.ok});
   if(ok){rec('extra',true);sndOk();setHint('✨ 對！這些數字這題用不到。','');opts.forEach(function(o,i){if(o.ok)S.okI[i]=1});stepAgain();nextStep(900);return}
@@ -877,11 +991,11 @@ function resultView(){var p=G.first/G.q.length,us={};G.done.forEach(function(d){
 function pct(o){var n=o?(o.c+o.w):0;return n?Math.round(o.c/n*100):null}
 function parentView(){var h=topbar(true)+'<h2>⚙️ 家長設定</h2><div class="card"><b style="font-size:24px">📚 練習的單元（康軒二上）</b>';
   QG.READY.forEach(function(u){var U=QG.UNITS[u];h+='<label class="set"><input type="checkbox" class="su" data-u="'+u+'"'+(D.units.indexOf(u)>=0?' checked':'')+'>單元 '+u+'　'+U.n+'（'+U.r+'）</label>'});
-  h+='<div style="font-size:17px;color:#6a7a70;margin-top:8px">單元 8～10（乘法（二）⋯）之後會加進來。單元 7 是乘法（一）：先用加法看出「幾的幾倍」，再寫乘法算式（2、4、5、8 的乘法）。單元 6 是兩步驟：先問最後要找什麼，再「第一步」「第二步」分開算，有時再寫成併式。單元 1～5 大部分是熟悉的一步驟應用題，偶爾會出現思考石板：同一則故事兩問、哪個數字用不到、幫林克找錯、選對的問句。沒有計時。</div></div>';
+  h+='<div style="font-size:17px;color:#6a7a70;margin-top:8px">單元 8 時間：看時鐘（短針時針、長針分針）、幾時幾分、經過幾分鐘／幾小時。單元 9 乘法（二）：3、6、7、9 的乘法、多（少）幾個幾、材料表和襪子鋪；應用題的算式照課本寫「一組有幾個 × 有幾組」，寫反了會提醒。單元 10 面的大小比較：平面、直接比、數方格比。冒險地圖下面有「期末總複習」（單元 7～10）。單元 7 是乘法（一）：先用加法看出「幾的幾倍」，再寫乘法算式（2、4、5、8 的乘法）。單元 6 是兩步驟：先問最後要找什麼，再「第一步」「第二步」分開算，有時再寫成併式。單元 1～5 大部分是熟悉的一步驟應用題，偶爾會出現思考石板：同一則故事兩問、哪個數字用不到、幫林克找錯、選對的問句。沒有計時。</div></div>';
   h+='<div class="card"><b style="font-size:24px">🎛️ 設定</b><label class="set"><input type="checkbox" id="s_sound"'+(D.sound!==false?' checked':'')+'>🎵 音效</label>'+
    '<label class="set"><input type="checkbox" id="s_chk"'+(D.chk!==false?' checked':'')+'>🔍 單元 2、3 也常常加入「驗算」步驟（單元 4 的解題和驗算一定有）</label>'+
    '<div style="font-size:17px;color:#6a7a70;margin-top:8px">每題右上角的 🔊 會用 iPad 內建的中文語音唸題目。</div></div>';
-  var st=D.st||{},rows=[['ask','① 看懂題目問什麼'],['eq','② 選對算式'],['calc','③ 計算'],['check','🔍 驗算'],['ans','✍️ 寫對答案'],['pick','🔎 數字線索'],['extra','哪個數字用不到'],['spot','幫林克找錯'],['qpick','選對的問句'],['bei','幾的幾倍'],['bing','🧩 兩步寫成併式']];
+  var st=D.st||{},rows=[['ask','① 看懂題目問什麼'],['eq','② 選對算式'],['calc','③ 計算'],['check','🔍 驗算'],['ans','✍️ 寫對答案'],['pick','🔎 數字線索'],['extra','哪個數字用不到'],['spot','幫林克找錯'],['qpick','選對的問句'],['bei','幾的幾倍'],['which','比一比哪個大'],['bing','🧩 兩步寫成併式']];
   h+='<div class="card"><b style="font-size:24px">📈 哪一步最需要練習（第一次就做對的比例）</b>';
   rows.forEach(function(r){var p=pct(st[r[0]]),n=st[r[0]]?st[r[0]].c+st[r[0]].w:0;h+='<div class="srow"><span class="nm">'+r[1]+'</span>'+(n?'<div class="bar"><i style="width:'+p+'%;background:'+(p>=85?'#5cbf4a':p>=60?'#ffc23d':'#ef6b6b')+'"></i></div><span style="width:130px;text-align:right">'+p+'%・'+n+' 次</span>':'<span style="flex:1;color:#8a958e">還沒練過</span>')+'</div>'});
   var tkr=[['story','同一則故事兩問'],['extra','哪個數字用不到'],['err','幫林克找錯'],['qpick','選對的問句']],tk=D.tk||{};
